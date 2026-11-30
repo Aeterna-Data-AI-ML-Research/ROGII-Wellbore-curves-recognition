@@ -43,4 +43,6 @@ The leading embedding-filter candidate uses 0.95 only if it preserves 80% of the
 
 Spurious curves account for 0.20686 points of the leading model’s 0.35175-point score deficit on the 25-well cohort. Prioritize precision in crowded windows, and verify that a new filter or link preserves real curves. [Window-level score breakdown](experiments.md#where-the-embedding-model-loses-curve-pq)
 
+Increasing the embedding graph’s maximum gap from 300 to 600 rows raised average Curve-PQ on two disjoint cohorts. The second gain was small and its interval crossed zero. An outside-pool replay tests whether fewer fragments compensate for any lost matches. [Gap study](experiments.md#longer-links-on-two-feature-file-cohorts)
+
 The priorities are hypotheses for new experiments. Earlier trials, including the generic junction decoder and five-batch training pilot, have measured failure modes that should inform their design. [Dead ends](dead-ends.md) · [Mask diagnostic](../research/mask_identity.py) · [Label geometry](../research/label_geometry.py)

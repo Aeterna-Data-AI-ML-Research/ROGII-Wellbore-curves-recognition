@@ -274,3 +274,12 @@ For the 25 coverage-fallback confirmation wells, capture the official scorer’s
 Spurious curves accounted for 58.8% of the observed 0.35175-point deficit. The three penalties are accounting terms. Removing one prediction or joining two traces can also change which pairs match. In windows with at least four annotated curves, the score averaged 0.51380 (15 contributing wells, 705 windows). Single-curve windows averaged 0.76063 (nine contributing wells, 178 windows). Each subgroup weights its contributing wells equally. We verified that reconstructing all 25 complete-well scores reproduced the original study to within `1e-9`. The local breakdown is in `runs/public-embedding-audit/error-budget/summary.json`.
 
 A local follow-up tests whether longer embedding-guided links can join fragments. It changes only the public graph’s maximum candidate gap from 300 to 600 rows. Other graph settings and the coverage filter stay fixed. The training-label diagnostic found that 10% of annotated gaps exceeded 334 rows. Compare the existing 24- and 25-well coverage-study cohorts separately, with fixed inputs and 20,000 well-level resamples using seed 30112034. Neither the deficit calculation nor the gap experiment uses test labels.
+
+### Longer links on two feature-file cohorts
+
+| Complete wells | 300-row control | 600-row candidate | Paired change and 95% interval | Spurious per window, control → candidate |
+| --- | ---: | ---: | --- | --- |
+| 24 | 0.63797 | 0.65289 | +0.01492 [+0.00331, +0.02804] | 2.5153 → 2.2839 |
+| Separate 25 | 0.64825 | 0.65208 | +0.00383 [−0.00572, +0.01273] | 2.6436 → 2.3681 |
+
+The longer link raised the mean on both cohorts. On the second cohort, it reduced spurious traces by 0.2755 per window and also lost 0.0369 matches per window. The interval for its Curve-PQ gain includes zero. Keep the 300-row control available and replicate on the 21 wells outside the external author’s validation pool before selecting a horizon. The follow-up freezes both horizons, recomputes both decoders on the same local features, and records control replay drift. [Independent checkpoint study](#independent-checkpoint-replay-and-21-well-audit)
