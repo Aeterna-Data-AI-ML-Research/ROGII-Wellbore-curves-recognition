@@ -10,9 +10,13 @@ Use the organizer’s U-Net in evaluation mode, with checkpoint SHA-256 `16d157f
 | Split a merged trace when distinct inks persist at the same depths | On 24 additional complete wells, Curve-PQ rose from 0.5252 to 0.5540. The paired change was +0.0288, with a 95% well-bootstrap interval of +0.0056 to +0.0567. Missed traces fell from 2.05 to 1.75 per window. Extra traces rose from 1.72 to 1.97. | Keep the split. Eight wells improved, six declined and ten tied. |
 | Combine the selected fine-tune with the color split | On the same 12 development wells the combination scored 0.6606, against 0.6784 for the published weights with color splitting. | Use published weights for the first submission. |
 
+The per-well audit points to a specific precision problem. All six wells that declined gained spurious traces. Four kept the same number of matches and two gained matches. Across those six, the split added 0.53 spurious traces per window on average and reduced Curve-PQ by 0.0162. All eight improving wells gained matches, with an average Curve-PQ increase of 0.0986. For a stricter split rule, measure how many extra traces it removes and how many recovered matches it costs. These groups were defined after scoring and are suitable for diagnosis. Reserve fresh wells for validating the rule. The per-well counts are reproducible from the `per_well` entries in `runs/multibatch/decoder-audit.json`. [Whole-well audit script](../research/decoder_audit.py)
+
 The numerical record and reproduction commands are versioned together. [Aggregate results](../research/history.json) · [Experiment log](experiments.md) · [Baseline submission status](README.md#first-leaderboard-entry)
 
 ## How to compare the next candidate
+
+The organizer’s published training recipe draws detector-training wells from batch 01. The project’s fine-tune pilot uses batches 02, 04, 06, 08 and 10. Batch 12 supplies local evaluation for both models. [Organizer’s training notebook](https://www.kaggle.com/code/asimandia/rogii-baseline-unet-2gpu-local?scriptVersionId=371505682) · [Fine-tune sampling](../research/finetune.py)
 
 The 12 development wells, two groups of 24 sampled-window evaluation wells, 24 complete detector-audit wells and 24 separate complete decoder-audit wells account for **108 distinct batch-12 wells**. Treat these as historical evidence. Of the 415 wells in batch 12, 307 remain outside those recorded cohorts. Record new IDs and the seed before examining candidate scores. Use training batches outside batch 12 for fitting. [Split selection](../research/experiment.py) · [Detector audit](../research/model_study.py) · [Decoder audit](../research/decoder_audit.py)
 
