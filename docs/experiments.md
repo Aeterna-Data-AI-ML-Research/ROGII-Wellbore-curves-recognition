@@ -173,3 +173,20 @@ On the three pilot wells, filtering all curves raised Curve-PQ from 0.7012 to 0.
 The paired gain was **+0.003686 Curve-PQ**, with a 95% well-bootstrap interval of **+0.000831 to +0.008598** (20,000 resamples, seed 30112027). Thirteen wells improved and eleven tied. Every well retained its original match count. Keep the filter as a candidate for an embedding-based entry. Its effect on the public leaderboard is unmeasured.
 
 The project volume contains the frozen IDs, per-well scores and aggregate result in `runs/public-embedding-audit/local-confidence/`. From the repository root, run `python runs/public-embedding-audit/local-research/local_confidence.py all --manifest runs/public-embedding-audit/local-confidence/confirmation-plan.json`, then `python runs/public-embedding-audit/local-research/summarize.py`. The local runner needs NumPy, SciPy and OpenCV. These scripts read the published `valdump` files and local batch-12 labels without GPU or network access.
+
+## Local detector blend
+
+On the three pilot wells, the Mac generated the project model’s native-resolution probabilities in FP32 and combined them with the published embedding model’s probabilities. The blend used 75% embedding-model probability and 25% project-model probability, rounded to uint8. Embeddings, graph settings and all labels for evaluation were held fixed. The public pipeline alone scored 0.70118, the blend scored 0.68674, and the project pipeline scored 0.45197. The blend reduced Curve-PQ on two wells and raised it by 0.00104 on the third. Keep the original probability map for the embedding candidate. A calibrated or learned blend would require separate validation. Per-well results are in `runs/public-embedding-audit/local-blend/`. [Pinned source model](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065)
+
+## Stricter curve-confidence calibration
+
+On the 24 wells used to confirm the 0.80 rule, thresholds of 0.80, 0.85, 0.90 and 0.95 scored 0.69954, 0.70437, 0.71475 and 0.72595 respectively. We selected 0.95 by mean Curve-PQ. Before tuning, seed 30112028 fixed a separate sample of 24 from the 32 public-feature wells outside the historical project cohorts and the hosted comparison. We evaluated only the selected 0.95 threshold and the 0.80 control on those wells. [Feature definition](#local-confidence-filtering-on-the-embedding-model)
+
+| Independent local confirmation | 0.80 control | 0.95 candidate |
+| --- | ---: | ---: |
+| Curve-PQ | 0.62498 | 0.60211 |
+| Matches per window | 2.7257 | 2.5291 |
+| Missed curves per window | 1.4708 | 1.6674 |
+| Spurious curves per window | 2.8804 | 2.0820 |
+
+The paired mean change was **−0.02286**, with a 95% well-bootstrap interval of **−0.07814 to +0.02015** (20,000 resamples, seed 30112029). Fifteen wells improved, five tied and four declined. Three wells lost every match, falling from 0.4584, 0.3517 and 0.1599 to zero. Those three losses outweighed the gains elsewhere. Keep the 0.80 rule. Test any future change against the frequency of entire wells losing their matches, alongside average Curve-PQ. The frozen plan, development selection and separate confirmation report are in `runs/public-embedding-audit/threshold-study/`.
