@@ -44,4 +44,6 @@ On a separate 24-well cohort, a local confidence filter improved the embedding m
 
 The strongest local follow-up uses the stricter confidence cut only when it preserves most curve coverage. It gained 0.01011 over fixed 0.80 on 25 separate wells. [Candidate and tradeoff](experiments.md#preserve-curve-coverage-when-filtering-confidence)
 
+The public checkpoint passed a local replay check. A 21-well CPU audit is running on scans outside the author’s validation set. [Audit protocol](experiments.md#independent-checkpoint-replay-and-21-well-audit)
+
 The notebook preserves releases 1–3. The quick profile is a smoke test. Candidate selection uses the development cohort, and promotion uses a separately sampled, complete-well comparison. Append future experiment settings, control, cohort, result and decision to the research record. Preserve negative trials so later agents can identify which factor a new test actually changes. [Notebook](../notebooks/01_curve_pq_benchmark.ipynb) · [Machine-readable history](../research/history.json) · [Public Kaggle benchmark](https://www.kaggle.com/code/moranzavdi/rogii-curve-pq-validation-benchmark)
