@@ -18,29 +18,32 @@ NOTEBOOK = "rogii-baseline-unet-2gpu-local.ipynb"
 Image.MAX_IMAGE_PIXELS = None
 
 
-def reference_definitions(path):
-    """Select published definitions without taking notebook setup or training cells."""
+def reference_nodes(path):
+    """Yield the original source and location of each required baseline definition."""
     notebook = json.loads(path.read_text())
     decoder_imports = {"scipy.sparse", "scipy.sparse.csgraph", "skimage.measure", "skimage.morphology"}
     constants = {"MIN_LINK", "MIN_TRACK", "MAX_CURVES", "GAP_MAX", "COL_MAX"}
     functions = {"curves_from_mask", "block"}
-    definitions = []
     for cell in notebook["cells"]:
         if cell["cell_type"] != "code":
             continue
-        for node in ast.parse("".join(cell["source"])).body:
+        source = "".join(cell["source"])
+        for node in ast.parse(source).body:
             if isinstance(node, ast.ImportFrom) and node.module in decoder_imports:
-                definitions.append(node)
+                yield source, node
             elif isinstance(node, ast.Assign):
                 names = {name.id for target in node.targets for name in ast.walk(target)
                          if isinstance(name, ast.Name)}
                 if names and names <= constants:
-                    definitions.append(node)
+                    yield source, node
             elif isinstance(node, ast.FunctionDef) and node.name in functions:
-                definitions.append(node)
+                yield source, node
             elif isinstance(node, ast.ClassDef) and node.name == "UNet":
-                definitions.append(node)
-    return ast.Module(body=definitions, type_ignores=[])
+                yield source, node
+
+
+def reference_definitions(path):
+    return ast.Module(body=[node for _, node in reference_nodes(path)], type_ignores=[])
 
 
 def load_reference(path):

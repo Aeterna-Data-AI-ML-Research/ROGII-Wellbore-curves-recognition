@@ -4,6 +4,7 @@ Reproducible experiments for the [ROGII Kaggle competition](https://www.kaggle.c
 
 - [Data layout and Kaggle inputs](data/README.md)
 - [01 · Curve-PQ validation benchmark](notebooks/01_curve_pq_benchmark.ipynb)
+- [Experiment design, scores, and reproduction](research/README.md)
 
 ## Local benchmark
 
@@ -29,6 +30,6 @@ python benchmark.py --wells 12 --windows 3
 
 The run writes `runs/baseline.json`. The initial run averaged 0.6263, 0.6270, and 0.6281 Curve-PQ at thresholds 0.15, 0.25, and 0.35 across 36 sampled windows. At 0.35, the decoder missed 1.50 curves per window on average and added 1.44 spurious ones. The sweep is a small diagnostic sample. Use a larger full-well validation run to measure improvement. This benchmark decodes inside each sampled window.
 
-To rebuild the notebook after changing the benchmark, run `python build_notebook.py` from the repository root.
+The notebook retains both releases in its version history. Its quick profile compares the control with the 175-pixel minimum. The validation profiles reproduce the recorded threshold and length studies. Rebuild it with `python build_notebook.py` from the repository root.
 
 The U-Net and skeleton decoder are adapted from [Pizzaboi’s Apache-2.0 Kaggle baseline](https://www.kaggle.com/code/asimandia/rogii-baseline-unet-2gpu-local?scriptVersionId=371505682). See [LICENSE](LICENSE) for the code license.

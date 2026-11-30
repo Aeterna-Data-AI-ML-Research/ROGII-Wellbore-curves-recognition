@@ -1,0 +1,74 @@
+{
+  "v1": {
+    "0.15": 0.6263377770799408,
+    "0.25": 0.6269612799080799,
+    "0.35": 0.6281066016795686
+  },
+  "dev": {
+    "baseline15": 0.6263377770799408,
+    "baseline35": 0.6281066016795686,
+    "flip35": 0.6263426363762941,
+    "junction35": 0.4428268580083788,
+    "flip_junction35": 0.4532911136917452,
+    "oracle_reference": 0.7795786783110003,
+    "oracle_junction": 0.5326638943404561,
+    "row_tracker": 0.2583618432657185,
+    "ordered35": 0.6231998634115553,
+    "short_gap35": 0.6143503948643615,
+    "long_track35": 0.6431345278180157,
+    "short_track35": 0.6244945832896911,
+    "confidence15": 0.6285840768942156,
+    "hysteresis15": 0.6263377770799408
+  },
+  "holdout": {
+    "delta": 0.01197323317941089,
+    "ci95": [
+      0.004537381661961654,
+      0.020928410556165202
+    ],
+    "improved_wells": 10,
+    "worse_wells": 0,
+    "wells": 24,
+    "control": 0.46095224358014514,
+    "candidate": 0.47292547675955604,
+    "control_spurious": 2.576388888888889,
+    "candidate_spurious": 2.1458333333333335,
+    "control_matched": 1.7222222222222225,
+    "candidate_matched": 1.7222222222222225,
+    "evaluated_windows": 72
+  },
+  "holdout_against_published": {
+    "delta": 0.006177281453716453,
+    "ci95": [
+      -0.015296795894310955,
+      0.02676115026814586
+    ],
+    "improved_wells": 15,
+    "worse_wells": 9,
+    "wells": 24,
+    "control": 0.46674819530583966,
+    "candidate": 0.47292547675955604,
+    "control_spurious": 2.4444444444444446,
+    "candidate_spurious": 2.1458333333333335,
+    "control_matched": 1.6805555555555551,
+    "candidate_matched": 1.7222222222222225,
+    "evaluated_windows": 72
+  },
+  "confirmation": {
+    "delta": 0.006851248592220235,
+    "ci95": [
+      0.0013263115373062962,
+      0.01427699034860982
+    ],
+    "improved_wells": 7,
+    "worse_wells": 0,
+    "wells": 24,
+    "control": 0.44147458008567947,
+    "candidate": 0.4483258286778997,
+    "control_spurious": 2.1388888888888893,
+    "candidate_spurious": 1.583333333333333,
+    "control_matched": 1.7291666666666667,
+    "candidate_matched": 1.7291666666666667,
+    "evaluated_windows": 72
+  }
+}
