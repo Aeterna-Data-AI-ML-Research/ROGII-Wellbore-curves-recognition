@@ -123,3 +123,20 @@ python -m research.experiment --split confirmation --methods baseline15 long_tra
 ```
 
 The commands use MPS by default. Use `--device cuda` or `--device cpu` on other systems. The detailed reports are stored locally under `runs/curve-decoding/`.
+
+## Public pixel embeddings on shared validation wells
+
+On 30 November 2026, we evaluated Simon Makumi’s published batch-12 validation outputs from a ResNet-34 U-Net with a six-dimensional curve embedding. Its graph decoder groups chains using geometry and learned identity. The three wells below are the complete intersection of the author’s 100 validation wells and our 24-well decoder audit. We chose the intersection before scoring. [Pinned public notebook and outputs](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065)
+
+| Batch-12 well | Project color-aware decoder | Public graph, geometry only | Public graph with embeddings |
+| --- | ---: | ---: | ---: |
+| `f507c301` | 0.1461 | 0.0116 | 0.5736 |
+| `fbc5973b` | 0.6934 | 0.2552 | 0.8533 |
+| `f3367d36` | 0.5164 | 0.2763 | 0.6767 |
+| Mean well Curve-PQ | **0.4520** | **0.1810** | **0.7012** |
+
+The public graph with embeddings recovered 3.86 matches per window on average, against 2.06 for the project model. It also produced more spurious traces, 3.31 against 1.84. The geometry-only ablation uses the public model’s probability map and passes no embeddings to its decoder. The public implementation also disables embedding-dependent candidate links in that mode. Comparing the two end-to-end models changes both the detector and the decoder.
+
+To reproduce, use the notebook version linked above and its `valdump/<well>.npz` outputs for these three IDs. With the published default `P2` settings, call `curves_v2(prob, (y, x, e))` and `curves_v2(prob, None)`. Parse each result with the official scorer and call `score_well(..., details=True, chunk=1600)` using that well’s batch-12 labels and zones. Obtain the project controls from `per_well[id]["ink_split"]` in `runs/multibatch/decoder-audit.json`. The local comparison is saved in `runs/public-embedding-audit/comparison.json`. [Data and scorer](competition.md) · [Project audit](../research/decoder_audit.py)
+
+**Decision.** Evaluate the two full pipelines on a larger, predeclared cohort with frozen thresholds. The observed mean gain of 0.2492 is exploratory and comes from three wells. The author’s own run log reports 0.6655 on their 100-well validation group. The title’s leaderboard figure of 0.5999 is author-reported. The first project submission uses the previously validated decoder.
