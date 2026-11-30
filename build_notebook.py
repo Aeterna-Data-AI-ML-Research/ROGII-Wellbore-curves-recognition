@@ -7,6 +7,7 @@ from textwrap import dedent
 
 from benchmark import NOTEBOOK, reference_nodes
 from research.experiment import CANDIDATES
+from research.finetune import BATCH_SIZE, CROP, CROPS_PER_WELL, LR, SEED, STEPS
 
 
 def cell(cell_id, content, kind="markdown"):
@@ -51,7 +52,7 @@ The first notebook release compared thresholds at a minimum trace size of 100 sk
 
 The first holdout isolated length at 0.35. A separate set of fresh wells repeated that test at the published threshold of 0.15. {conclusion} These values use sampled-window decoding, where the curves are reconstructed independently within each scored window. The organizer's full-well baseline and the Kaggle leaderboard use different evaluations.
 
-Horizontal-flip averaging matched the development control to four decimal places. The junction and greedy row trackers created too many extra traces. Passing the official binary masks into the reference decoder raised Curve-PQ to **{history['dev']['oracle_reference']:.4f}**. The remaining gap motivates both larger-data segmentation and a decoder that can maintain curve identity across disconnected pieces.
+Horizontal-flip averaging matched the development control to four decimal places. The junction and greedy row trackers created too many extra traces. Binarizing the supplied PNG masks and passing them into the reference decoder raised Curve-PQ to **{history['dev']['oracle_reference']:.4f}**. The gap after binarization motivates both larger-data segmentation and a decoder that can maintain curve identity across disconnected pieces.
 """
 
 
@@ -66,6 +67,8 @@ def main():
     import importlib.util
     import json
     import math
+    import tempfile
+    from functools import partial
     from pathlib import Path
     from types import FunctionType
 
@@ -78,11 +81,16 @@ def main():
     Image.MAX_IMAGE_PIXELS = None
     WINDOW_ROWS = 1600
     TILE = 512
-    MODE = "quick"
+    MODE = "quick_ink"
+    # Enable to train both snapshots, select on the development wells and run the whole-well audit.
+    RUN_DETECTOR_STUDY = False
+    RUN_INK_AUDIT = False
 
     # The quick mode requires only the first three development TIFFs.
     # Full study modes restore the exact split, methods, and depth sampling used in the report.
     PROFILES = {
+        "quick_ink": ("development", 3, 2, ["baseline15", "long_track15", "ink_split15"]),
+        "ink_development": ("development", 12, 3, ["baseline15", "long_track15", "ink_split15"]),
         "quick": ("development", 3, 2, ["baseline15", "long_track15"]),
         "v1_development": ("development", 12, 3, ["baseline15", "baseline25", "baseline35"]),
         "holdout_035": ("holdout", 24, 3, ["baseline15", "baseline35", "long_track35"]),
@@ -130,6 +138,10 @@ def main():
         "long_track": with_parameters(curves_from_mask, MIN_TRACK=175),
     }
 
+    decoders["ink_split"] = partial(decode_ink_split, decoders["long_track"])
+
+    decoders["partition_ink"] = partial(partition_ink, decoders["long_track"])
+
     # evaluate() expects the shared validation folder structure.
     args = argparse.Namespace(data=images.parent, windows=windows, tile=TILE, device=device,
                               methods=methods, oracle=False)
@@ -151,6 +163,8 @@ def main():
     comparisons = {}
     for candidate in methods[1:]:
         control = "baseline35" if candidate == "long_track35" else "baseline15"
+        if candidate == "ink_split15":
+            control = "long_track15"
         comparisons[f"{candidate}_vs_{control}"] = paired_summary(per_well, control, candidate)
 
     output_root.mkdir(parents=True, exist_ok=True)
@@ -175,20 +189,50 @@ def main():
     print(pd.DataFrame.from_dict(results, orient="index").round(4).to_string())
     print(json.dumps(comparisons, indent=2))
     """
-    used_methods = ("baseline15", "baseline25", "baseline35", "long_track15", "long_track35")
+    used_methods = ("baseline15", "baseline25", "baseline35", "long_track15", "long_track35", "ink_split15")
     registry = "CANDIDATES = " + repr({name: CANDIDATES[name] for name in used_methods})
     utilities = "\n\n\n".join([
         source_functions("benchmark.py", ["load_metric", "validation_spans", "clip_zones",
                                          "predict_window", "offset_curves"]),
         source_functions("research/experiment.py", ["select_wells", "score_window", "paired_summary", "evaluate"]),
         source_functions("research/reference_variants.py", ["with_parameters"]),
+        source_functions("research/ink_split.py", ["split_trace", "split_merged_ink", "decode_ink_split", "partition_ink"]),
     ])
+
+    training = "import random\n" + "\n".join(
+        f"{name} = {value!r}" for name, value in (
+            ("SEED", SEED), ("CROP", CROP), ("CROPS_PER_WELL", CROPS_PER_WELL),
+            ("STEPS", STEPS), ("BATCH_SIZE", BATCH_SIZE), ("LR", LR),
+        )
+    ) + "\n\n" + source_functions("research/finetune.py", [
+        "training_ids", "audit_ids", "well_crops", "build_crops", "zone_loss", "fit_detector"
+    ])
+    model_study = source_functions("research/submit_file.py", ["full_well_probability"]) + "\n\nCOLUMNS = ('curve_pq', 'matched', 'missed', 'spurious')\n\n" + source_functions(
+        "research/model_study.py", ["score_models", "write_json", "run_study"]
+    )
+    v3 = json.loads(Path("research/history.json").read_text())["v3"]
+    results_v3 = f"""
+    ## Detector study · whole-well results
+
+    | Configuration | Curve-PQ | Matched | Missed | Spurious |
+    | --- | ---: | ---: | ---: | ---: |
+    | Current control | {v3['control'][0]:.4f} | {v3['control'][1]:.2f} | {v3['control'][2]:.2f} | {v3['control'][3]:.2f} |
+    | Selected detector | {v3['candidate'][0]:.4f} | {v3['candidate'][1]:.2f} | {v3['candidate'][2]:.2f} | {v3['candidate'][3]:.2f} |
+
+    The selected checkpoint used **{v3['step']} optimizer steps** and threshold **{v3['threshold']:.2f}**.
+    On {v3['wells']} fresh wells the paired change was **{v3['delta']:+.4f}**,
+    with a 95% well-bootstrap interval of **[{v3['ci95'][0]:+.4f}, {v3['ci95'][1]:+.4f}]**.
+    Matched, missed and spurious counts are per scoring window, averaged within each well.
+    {v3['decision']} These wells are now part of the experiment history.
+    """
 
     cells = [
         cell("overview", """
         # ROGII Curve Tracing · Curve-PQ benchmark
 
-        **Question.** Can we reduce spurious traces by filtering small skeletons while keeping the detector fixed?
+        **Current prediction default.** Use the published U-Net at threshold 0.15 with a 175-pixel minimum trace and color-aware splitting. The complete-well audits below record the evidence for this choice.
+
+        **Questions.** How much does filtering short traces help? Do five additional training batches or splitting merged traces by ink color improve Curve-PQ on new, complete well logs?
 
         **What runs here.** The organizer's U-Net produces a probability map from each scanned well log. A post-processor reconstructs separate curves, and the official Curve-PQ scorer evaluates those curves. The metric matches predictions and annotations one to one within 1,600-row windows, with a 4-pixel tolerance. The report includes the counts of matched, missed, and spurious traces per window.
 
@@ -201,16 +245,17 @@ def main():
         | --- | --- | --- |
         | 1 | 2026-11-30 | Reproduced the organizer's checkpoint and decoder. Compared thresholds 0.15, 0.25, and 0.35 on 12 development wells. |
         | 2 | 2026-11-30 | Added decoder and precision ablations, a labeled-mask diagnostic, and two independent 24-well comparisons for minimum trace size. Kept the version 1 result and rerun profile. |
+        | 3 | 2026-11-30 | Added zone-masked detector fine-tuning, development-only checkpoint selection and a paired audit on 24 fresh complete wells. Tested color-aware trace splitting on 24 more complete wells. |
         """),
         cell("recorded-results", read_history()),
         cell("inputs-guide", """
         ## Inputs and execution
 
-        Attach the organizer's training dataset, test and tools dataset, and baseline notebook output. Only labeled batch-12 wells, `metric.py`, and `unet.pt` are read. The competition's public notebook setup uses the dataset mirrors.
+        Attach the organizer's training dataset, test and tools dataset, and baseline notebook output. The decoder profiles use batch-12 wells, `metric.py`, and `unet.pt`. The optional detector study also reads the training manifest and images, masks and zone tables from batches 02, 04, 06, 08 and 10. The competition's public notebook setup uses the dataset mirrors.
 
         [Training data](https://www.kaggle.com/datasets/asimandia/rogii-wellbore-train) · [Test and tools](https://www.kaggle.com/datasets/asimandia/rogii-wellbore-test) · [Checkpoint output](https://www.kaggle.com/code/asimandia/rogii-baseline-unet-2gpu-local)
 
-        Start with `MODE = "quick"`. Use the larger profiles to reproduce the recorded comparisons. A GPU shortens the larger profiles. The notebook chooses CUDA, MPS, or CPU based on availability. Seeds apply to well selection and bootstrap resampling. Every profile runs inference and validation with fixed model weights.
+        Start with `MODE = "quick_ink"` to compare three decoders on six windows. The original `quick` profile remains available. Use the larger profiles to reproduce the recorded comparisons. A GPU shortens the larger profiles. The notebook chooses CUDA, MPS, or CPU based on availability. Seeds apply to well selection and bootstrap resampling. The decoder profiles run with fixed weights. Set `RUN_DETECTOR_STUDY = True` on an accelerator to run the training and whole-well evaluation cells.
 
         For local use, run from the repository root or the `notebooks/` directory with the documented data layout. [Repository and research notes](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition)
         """),
@@ -224,7 +269,7 @@ def main():
         cell("reference-guide", """
         ## Reference model and decoder
 
-        This cell loads the Apache 2.0 U-Net and skeleton decoder from the organizer's baseline. Their source comments are preserved. The experiment changes only the minimum accepted trace size in the comparison decoder. It uses the same checkpoint and pixel probabilities for all methods at a given window.
+        This cell loads the Apache 2.0 U-Net and skeleton decoder from the organizer's baseline. Their source comments are preserved. The length comparison changes the minimum accepted trace size. The ink splitter then examines color and depth within a trace. All decoder variants receive the same checkpoint probabilities at each window.
 
         [Pizzaboi's baseline notebook, version 2](https://www.kaggle.com/code/asimandia/rogii-baseline-unet-2gpu-local?scriptVersionId=371505682)
         """),
@@ -236,9 +281,76 @@ def main():
 
         A positive paired delta means the candidate outscored its control on these wells. The bootstrap samples wells with replacement, preserving every within-well comparison. It reflects sampling uncertainty within this validation design. Use the quick profile to check that inputs and execution work. Use the full paired profiles to assess a change.
 
-        Start the next research round by comparing the same decoder with a detector trained across batches 01–11. Record Curve-PQ and the matched, missed, and spurious counts on fresh full wells.
+        The detector study below switches from independently decoded windows to whole-well predictions. Compare each candidate with its paired control within the same evaluation design.
         """),
         cell("summary", summary, "code"),
+        cell("detector-design", """
+        ## Fine-tune the detector
+
+        Draw 16 wells from each of five training batches, then sample 32 native-resolution crops per well. Half the crop centers come from labeled ink and half from the annotated area. Both the binary cross-entropy and Dice losses ignore pixels outside the labeled rectangles. Keep the original BatchNorm running statistics while updating its affine parameters and convolution weights.
+
+        Zero loss weight on unlabeled pixels is a sparse-supervision technique. Here the training rectangles define which pixels contribute to each loss. [Çiçek et al., *3D U-Net*, section 2](https://arxiv.org/pdf/1606.06650)
+
+        Start from the published weights, train with AdamW, and save snapshots at 120 and 360 steps. The study uses fixed sampling seeds. Hardware and library versions can affect the fitted weights. The local report records both the source and resulting checkpoint hashes.
+
+        Use 12 development wells to compare the snapshots at thresholds 0.15 and 0.35. Choose the adapted configuration with the highest mean well Curve-PQ. The control uses the organizer checkpoint, threshold 0.15 and a 175-pixel minimum trace. Freeze the choice before opening the audit results.
+        """),
+        cell("detector-training", training, "code"),
+        cell("detector-audit", model_study, "code"),
+        cell("detector-run", """
+        if RUN_DETECTOR_STUDY:
+            training_data = images.parent
+            manifest_file = locate("train_manifest.csv", "data")
+            study_root = output_root / "multibatch"
+            fit_detector(training_data, weights, UNet, study_root, device, manifest_file)
+            for phase in ("development", "audit"):
+                options = argparse.Namespace(phase=phase, data=training_data, output=study_root, device=device)
+                run_study(options, UNet, curves_from_mask, weights, metric)
+        """, "code"),
+        cell("detector-results", results_v3),
+        cell("instance-guide", f"""
+        ## What the training masks retain
+
+        The original binary-mask oracle scored {json.loads(Path('research/history.json').read_text())['dev']['oracle_reference']:.4f}
+        on the development wells. Treating each nonzero mask value as a separate trace and estimating its median
+        column per depth row scored {v3['mask']['summary']['curve_pq']:.4f}. The calculation uses training labels as input.
+        Across {v3['mask']['curves_probed']} development curves, the median share of vertices carrying a curve’s dominant
+        nonzero mask value was {v3['mask']['median_vertex_purity']:.1%}. The audit and test inference see RGB alone.
+        Rerun this diagnostic with `mask_diagnostic(images.parent, metric)` after executing the function definitions below.
+        """),
+        cell("instance-code", source_functions("research/mask_identity.py", ["instance_centerlines", "mask_diagnostic"]), "code"),
+        cell("ink-guide", f"""
+        ## Split merged traces using ink color
+
+        The baseline can join two curves where they touch. Group the existing skeleton chains by chromaticity,
+        then accept a split only if both groups have sustained support at different x positions in the same depth rows.
+        This preserves entire chains and limits the result to 300 curves per well.
+
+        On 12 development wells this raised window-level Curve-PQ from **{v3['ink']['dev_control']:.4f}** to
+        **{v3['ink']['dev_candidate']:.4f}**. Combining the adapted detector and this splitter scored
+        **{v3['ink']['combined_development']:.4f}** on the same wells. A frozen comparison on **24 additional complete wells**
+        scored **{v3['ink']['control']:.4f}** for the existing decoder and **{v3['ink']['candidate']:.4f}** for
+        the color-aware decoder. The paired change was **{v3['ink']['delta']:+.4f}** with 95% interval
+        **[{v3['ink']['ci95'][0]:+.4f}, {v3['ink']['ci95'][1]:+.4f}]**. Both used the published detector,
+        threshold 0.15 and the 175-pixel minimum. {v3['ink']['decision']}
+        Set `MODE = "ink_development"` for the development comparison or `RUN_INK_AUDIT = True` for the full-well replication.
+        """),
+        cell("ink-audit", source_functions("research/decoder_audit.py", ["decoder_audit_ids", "run_decoder_audit"]), "code"),
+        cell("ink-run", """
+        if RUN_INK_AUDIT:
+            run_decoder_audit(images.parent, output_root / "multibatch", UNet, curves_from_mask,
+                              weights, metric, device)
+        """, "code"),
+        cell("production-guide", """
+        ## Write competition predictions
+
+        The helper below enables the validated color split by default and uses the audit's whole-well tiling. Supply the sample submission,
+        both test directories, the fitted model in evaluation mode, the validated threshold and
+        `with_parameters(curves_from_mask, MIN_TRACK=175)`. The writer validates each set of curves and
+        writes the ZIP after it processes every requested well.
+        """),
+        cell("production-code", "import csv\nimport io\nimport os\nimport tempfile\nimport zipfile\n\n" +
+             source_functions("research/submit_file.py", ["write_predictions"]), "code"),
         cell("license", "## Apache 2.0 license\n\n```text\n" + Path("LICENSE").read_text().strip() + "\n```"),
     ]
     notebook = {

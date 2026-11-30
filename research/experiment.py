@@ -1,6 +1,7 @@
 """Paired ROGII decoder and test-time augmentation experiment."""
 
 import argparse
+import hashlib
 import json
 from functools import partial
 import time
@@ -22,6 +23,7 @@ from benchmark import (
     validation_spans,
 )
 from research.decoder import decode_paths
+from research.ink_split import decode_ink_split, partition_ink
 from research.row_tracker import track_rows
 from research.reference_variants import confidence_filter, hysteresis_mask, with_chain_order, with_parameters
 
@@ -44,6 +46,8 @@ ABLATIONS = {
     "long_track35": (False, 0.35, "long_track"),
     "long_track15": (False, 0.15, "long_track"),
     "short_track35": (False, 0.35, "short_track"),
+    "ink_split15": (False, 0.15, "ink_split"),
+    "ink_split35": (False, 0.35, "ink_split"),
 }
 DEFAULT_METHODS = list(CANDIDATES)
 CANDIDATES.update(ABLATIONS)
@@ -79,8 +83,11 @@ def evaluate(args, row, decoders, model, metric):
     spans = validation_spans(zones, image.shape[0], args.windows)
     needs_flip = any(CANDIDATES[method][0] for method in args.methods)
     scores = {method: [] for method in args.methods}
+    oracle_decoders = ["reference", "junction"]
+    if any(method.startswith("ink_split") for method in args.methods):
+        oracle_decoders.extend(["long_track", "partition_ink", "ink_split"])
     if args.oracle:
-        scores.update({"oracle_reference": [], "oracle_junction": []})
+        scores.update({f"oracle_{name}": [] for name in oracle_decoders})
     for start, stop in spans:
         zone = np.asarray(clip_zones(zones, [(start, stop)]), dtype=float)
         rgb = image[start:stop]
@@ -101,7 +108,7 @@ def evaluate(args, row, decoders, model, metric):
                 scores[method].append(score)
         if oracle_mask is not None:
             mask = oracle_mask[start:stop] > 0
-            for name in ("reference", "junction"):
+            for name in oracle_decoders:
                 decoder = decoders[name]
                 score = score_window(metric, truth, decoder(mask, rgb), zone, start)
                 if score is not None:
@@ -130,6 +137,7 @@ def main():
     parser.add_argument("--methods", nargs="+", choices=CANDIDATES, default=DEFAULT_METHODS)
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--refs", type=Path, default=Path("references"))
+    parser.add_argument("--weights", type=Path, help="Checkpoint to evaluate; defaults to the published U-Net")
     parser.add_argument("--device", choices=["mps", "cpu", "cuda"], default="mps")
     parser.add_argument("--windows", type=int, default=3)
     parser.add_argument("--tile", type=int, default=512)
@@ -147,7 +155,8 @@ def main():
         selected = selected.head(args.limit)
     model_class, reference = load_reference(args.refs / NOTEBOOK)
     model = model_class().to(args.device).eval()
-    model.load_state_dict(torch.load(args.refs / "unet.pt", map_location="cpu", weights_only=True))
+    weights = args.weights or args.refs / "unet.pt"
+    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
     decoders = {
         "reference": reference,
         "junction": decode_paths,
@@ -159,6 +168,8 @@ def main():
         "long_track": with_parameters(reference, MIN_TRACK=175),
         "short_track": with_parameters(reference, MIN_TRACK=65),
     }
+    decoders["ink_split"] = partial(decode_ink_split, decoders["long_track"])
+    decoders["partition_ink"] = partial(partition_ink, decoders["long_track"])
     metric = load_metric(args.data / "metric.py")
     per_well = {}
     windows = 0
@@ -179,13 +190,22 @@ def main():
     }
     if "baseline35" in args.methods and "long_track35" in args.methods:
         comparison["long_track35_vs_baseline35"] = paired_summary(per_well, "baseline35", "long_track35")
+    if "ink_split15" in args.methods and "long_track15" in args.methods:
+        comparison["ink_split15_vs_long_track15"] = paired_summary(per_well, "long_track15", "ink_split15")
+    if "ink_split35" in args.methods and "long_track35" in args.methods:
+        comparison["ink_split35_vs_long_track35"] = paired_summary(per_well, "long_track35", "ink_split35")
     if args.oracle:
         comparison["oracle_junction_vs_oracle_reference"] = paired_summary(
             per_well, "oracle_reference", "oracle_junction"
         )
+    if args.oracle and "ink_split15" in args.methods:
+        comparison["oracle_ink_split_vs_long_track"] = paired_summary(
+            per_well, "oracle_long_track", "oracle_ink_split"
+        )
     report = {
         "split": args.split, "sampling_seed": 1 if args.split == "confirmation" else 0,
         "windows": windows, "windows_per_well": args.windows,
+        "checkpoint_sha256": hashlib.sha256(weights.read_bytes()).hexdigest(),
         "tile": args.tile, "device": args.device, "methods": {name: CANDIDATES[name] for name in args.methods},
         "summary": summary, "paired_to_baseline15": comparison, "per_well": per_well,
         "seconds": round(time.monotonic() - start, 1),
