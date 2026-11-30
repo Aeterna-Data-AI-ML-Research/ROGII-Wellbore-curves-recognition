@@ -1,0 +1,9 @@
+/data/*
+!/data/README.md
+/references/
+/runs/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+._*
