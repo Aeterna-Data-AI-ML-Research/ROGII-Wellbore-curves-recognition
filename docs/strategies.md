@@ -45,4 +45,6 @@ Spurious curves account for 0.20686 points of the leading model’s 0.35175-poin
 
 Increasing the embedding graph’s maximum gap from 300 to 600 rows raised average Curve-PQ on two disjoint cohorts. The second gain was small and its interval crossed zero. An outside-pool replay tests whether fewer fragments compensate for any lost matches. [Gap study](experiments.md#longer-links-on-two-feature-file-cohorts)
 
+A learned curve-validity filter trained on 24 wells and selected on a different 24 raised 25-well holdout Curve-PQ from 0.64825 to 0.68440. It removed false curves while dropping some real matches. Test the fixed 0.40 operating point outside the public author’s validation set before choosing it for submission. [Learned filter study](experiments.md#learn-which-predicted-curves-to-retain)
+
 The priorities are hypotheses for new experiments. Earlier trials, including the generic junction decoder and five-batch training pilot, have measured failure modes that should inform their design. [Dead ends](dead-ends.md) · [Mask diagnostic](../research/mask_identity.py) · [Label geometry](../research/label_geometry.py)
