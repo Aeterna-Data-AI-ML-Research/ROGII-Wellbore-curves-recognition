@@ -1,0 +1,32 @@
+# Strategies and next experiments
+
+## What earns the production default
+
+Use the organizer’s U-Net in evaluation mode, with checkpoint SHA-256 `16d157fefe61a5ef6b108a200667e88f448496fecb0032345d9ca9e09f4ee7d1`. Infer at native resolution with 512-pixel tiles and 32 pixels of context. Threshold the probability map at 0.15. Link the skeleton across the complete well, retain tracks with at least 175 skeleton pixels, then test each retained trace for an ink-color split. The split needs two color groups that stay horizontally separated over shared depths. A scan that changes color farther down a single trace can keep its original identity. [Prediction entry point](../research/submit_file.py) · [Split implementation](../research/ink_split.py)
+
+| Change | Paired evidence | Decision |
+| --- | --- | --- |
+| Increase the trace minimum from 100 to 175 pixels | At threshold 0.15 on 24 fresh wells with three sampled windows each, Curve-PQ rose from 0.4415 to 0.4483. Spurious predictions fell from 2.14 to 1.58 per window, with 1.73 matches for both methods. | Keep the size filter. This comparison used sampled-window decoding. |
+| Split a merged trace when distinct inks persist at the same depths | On 24 additional complete wells, Curve-PQ rose from 0.5252 to 0.5540. The paired change was +0.0288, with a 95% well-bootstrap interval of +0.0056 to +0.0567. Missed traces fell from 2.05 to 1.75 per window. Extra traces rose from 1.72 to 1.97. | Keep the split. Eight wells improved, six declined and ten tied. |
+| Combine the selected fine-tune with the color split | On the same 12 development wells the combination scored 0.6606, against 0.6784 for the published weights with color splitting. | Use published weights for the first submission. |
+
+The numerical record and reproduction commands are versioned together. [Aggregate results](../research/history.json) · [Experiment log](experiments.md) · [Baseline submission status](README.md#first-leaderboard-entry)
+
+## How to compare the next candidate
+
+The 12 development wells, two groups of 24 sampled-window evaluation wells, 24 complete detector-audit wells and 24 separate complete decoder-audit wells account for **108 distinct batch-12 wells**. Treat these as historical evidence. Of the 415 wells in batch 12, 307 remain outside those recorded cohorts. Record new IDs and the seed before examining candidate scores. Use training batches outside batch 12 for fitting. [Split selection](../research/experiment.py) · [Detector audit](../research/model_study.py) · [Decoder audit](../research/decoder_audit.py)
+
+1. Name the failure mode and set a control. For a new decoder, freeze the checkpoint, probability threshold, tile settings and 175-pixel filter. For a new detector, freeze the production decoder.
+2. Start with the development sample. Compare matched, missed and spurious traces alongside Curve-PQ. Inspect failures across multiple wells. A label-mask oracle is a diagnostic and must be identified as such.
+3. Freeze the candidate and run both methods over the same complete scans. Give the official scorer the full-well curves. Record the mean paired difference, the 95% interval resampled by well, and counts of improved and worse wells.
+4. Save the commit, checkpoint hash, split IDs, seeds, device, settings and per-well scores. Keep the first public score as a reference for later entries. Use independent local evidence to choose further changes.
+
+## Priorities for the next agent
+
+| Priority | Hypothesis and first test | Evidence for continuing |
+| --- | --- | --- |
+| 1. Recover curve identity in crossings and gaps | Train a local same-curve association model from the PNG instance values or training polylines. Start with ambiguous chains inside an already detected trace. Compare with the current color split, especially on same-color crossings. A development label diagnostic retained identities and reached 0.9681 versus 0.7796 after binarization. Those figures used ground truth as input. | More matched curves on full wells, with an acceptable spurious-curve tradeoff under Curve-PQ. |
+| 2. Link broken pieces across depth | Compare global assignment of candidate chain endpoints against the current greedy links. Represent gaps explicitly. Development labels had a median gap of 72 rows and a 90th percentile of 334. Compare performance on dashed and steep traces separately. | Lower missed-curve counts without the fragmentation observed in the row tracker. |
+| 3. Scale detector training in a controlled comparison | Vary training coverage and zone masking separately. Keep the model architecture, decoder and development selection fixed. The earlier 80-well pilot changed several factors together. | A positive paired whole-well result against the published checkpoint, including a same-threshold comparison. |
+
+The priorities are hypotheses for new experiments. Earlier trials, including the generic junction decoder and five-batch training pilot, have measured failure modes that should inform their design. [Dead ends](dead-ends.md) · [Mask diagnostic](../research/mask_identity.py) · [Label geometry](../research/label_geometry.py)

@@ -1,0 +1,54 @@
+# Competition data
+
+Use the [official ROGII data page](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/data) for field definitions and access. The table gives paths relative to the repository’s `data/` directory. Git tracks the guide and excludes the competition files.
+
+| Path | Contents |
+| --- | --- |
+| `train_manifest.csv` | Records the batch of every labeled well. |
+| `train_images_b01/` through `train_images_b12/` | TIFF scans for the 12 training batches. |
+| `train_masks_b01/` through `train_masks_b12/` | PNG label rasters. Nonzero values identify foreground and can distinguish curves within a well. |
+| `train_curves_b01.csv` through `train_curves_b12.csv` | Well IDs, separate curves, and labeled rectangles for each batch. |
+| `test_images_01/` and `test_images_02/` | The two unlabeled test parts. |
+| `sample_submission.csv` | Submission IDs and column layout. |
+| `metric.py` and `metric_native.rs` | The official Curve-PQ scorer and its native kernel source. |
+
+The default notebook profile uses `train_images_b12/`, `train_curves_b12.csv`, and `metric.py`. A local copy of the organizer’s checkpoint belongs in `references/unet.pt` at the repository root. The local benchmark uses batch 12 exclusively for validation.
+
+For Kaggle execution, attach the organizers’ [train dataset](https://www.kaggle.com/datasets/asimandia/rogii-wellbore-train), [test and tools dataset](https://www.kaggle.com/datasets/asimandia/rogii-wellbore-test), and [baseline notebook output](https://www.kaggle.com/code/asimandia/rogii-baseline-unet-2gpu-local). Competition data is licensed for non-commercial use under the competition rules.
+
+
+The five-batch fine-tune reads 16 wells each from batches 02, 04, 06, 08 and 10. `training_ids()` in `research/finetune.py` reproduces the IDs from the manifest. For each selected batch, supply its zone CSV and the selected TIFF/PNG pairs. The whole-well audit needs 24 additional batch-12 TIFFs. `audit_ids()` draws them after excluding earlier development, holdout and confirmation wells. The Kaggle training dataset mount supplies these paths directly.
+
+To populate a fresh checkout with all inputs for the recorded studies, install the Kaggle Python package alongside the pinned modeling dependencies and configure the account locally. Run the following from the repository root.
+
+```sh
+python -m research.fetch_inputs --download
+```
+
+The command fetches the training and validation study inputs and handles individual zipped CSVs. For full test inference, also supply the official sample CSV and both test-image folders. Once the manifest and batch-12 label table are present, omit `--download` to print the exact file list. The second 24-well audit excludes the previous 84 wells with seed 2403.
+
+## Local benchmark
+
+Use Python 3.11 and the dependencies in `requirements.txt`. From the repository root, fetch the published baseline and checkpoint:
+
+```sh
+python -m kaggle kernels pull asimandia/rogii-baseline-unet-2gpu-local/2 -p references
+python -m kaggle kernels output asimandia/rogii-baseline-unet-2gpu-local/2 -p references --file-pattern '^unet\.pt$'
+```
+
+Place the files described above in `data/`. To match the initial run, download these 12 batch-12 TIFFs in addition to `train_curves_b12.csv` and `metric.py`:
+
+```text
+fde67e61 f7056751 f8e9202e fce59a97 fc0579f5 fc041068
+f5f09b2c f08db1c4 f107033c faa07c27 fd72976d f2c09b3b
+```
+
+Fetch a competition file with `python -m kaggle competitions download -c rogii-2-wellbore-curve-tracing -f <file> -p <destination>`. Place each TIFF in `data/train_images_b12/`.
+
+```sh
+python benchmark.py --wells 12 --windows 3
+```
+
+The run writes `runs/baseline.json`. The initial run averaged 0.6263, 0.6270, and 0.6281 Curve-PQ at thresholds 0.15, 0.25, and 0.35 across 36 sampled windows. At 0.35, the decoder missed 1.50 curves per window on average and added 1.44 spurious ones. The sweep is a small diagnostic sample. Use a larger full-well validation run to measure improvement. This benchmark decodes inside each sampled window.
+
+The [notebook](../notebooks/01_curve_pq_benchmark.ipynb) retains all three releases in its version history. The default quick profile also demonstrates color-aware splitting. The historical `quick` profile reproduces the 175-pixel comparison. The validation profiles reproduce the recorded threshold and length studies. Rebuild it with `python build_notebook.py` from the repository root.
