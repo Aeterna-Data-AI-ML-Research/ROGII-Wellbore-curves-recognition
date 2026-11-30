@@ -221,3 +221,21 @@ f26c04e8 fc3cf389 f2cd1f3c f39b0955 f3057a62 f4ef50bd f44ec56e
 f2b36553 f6c50757 f475e74d f7d05600 fa96019f fb61d7bd ff6ac779
 f257c504 f377fc26 f34cde77 fc78d8e5 f409d3c4 f4f159ef fbbb3808
 ```
+
+
+| Complete-well mean, n = 21 | Curve-PQ | Matches | Missed | Spurious |
+| --- | ---: | ---: | ---: | ---: |
+| Project color-aware decoder | 0.56856 | 2.3793 | 1.6243 | 1.9839 |
+| Raw public embedding decoder | 0.63533 | 2.6631 | 1.3405 | 2.5373 |
+| Fixed 0.80 confidence filter | 0.63815 | 2.6631 | 1.3405 | 2.4929 |
+| Embedding model with coverage fallback | **0.64640** | **2.6364** | **1.3673** | **2.3561** |
+
+The coverage fallback beat the project decoder by **+0.07784 Curve-PQ** (paired 95% interval **+0.00117 to +0.15756**), with 13 wells improving and eight declining. Against the raw embedding decoder it gained **+0.01106** (interval +0.00229 to +0.02629). Against fixed 0.80 it gained **+0.00825** (interval +0.00058 to +0.02179). The full audit ran locally in about 58 minutes of per-well inference and scoring. Its result is in `runs/public-embedding-audit/external-validation/summary.json`.
+
+**Decision.** Advance the coverage-filtered embedding model as the candidate for a subsequent entry. The eight wells favoring the project model make curve-level recovery worth testing. Choosing the higher-scoring model separately for each well *using the labels* would average 0.68028. That retrospective calculation quantifies differing failure modes. A usable selector must operate on observable scan or prediction features and pass a separate evaluation.
+
+## Recover missing curves from the project decoder
+
+This local experiment freezes the embedding model’s coverage fallback and preserves every retained curve. The project U-Net proposes additional traces. A proposal must average at least 0.80 foreground support on the embedding detector’s probability map, visit at least four distinct 50-row depth bands, and have at least 80% of its unique sampled points farther than four pixels from all accepted traces. Samples use the same spacing and rounding as the confidence study. Examine proposals in decreasing support, breaking ties by sample count, and recheck novelty after each addition. The official per-well output caps also apply. [Coverage-fallback control](#preserve-curve-coverage-when-filtering-confidence)
+
+The three shared pilot wells check execution. The fixed rule then runs on all 24 original sampled-window holdout wells, scored as complete wells. These are historical project wells. All 27 scans, RGB-model outputs and annotations are on the Mac. The primary outcome is paired Curve-PQ against the unchanged embedding predictions. Secondary outcomes count recovered matches, additional spurious curves, and scans that change. The frozen plan and reusable project-curve cache are in `runs/public-embedding-audit/curve-recovery/`. The initial file-level baseline continues to use the version 3 project decoder.
