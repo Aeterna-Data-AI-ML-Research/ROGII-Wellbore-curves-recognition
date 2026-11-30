@@ -56,3 +56,5 @@ The [notebook](../notebooks/01_curve_pq_benchmark.ipynb) retains the first four 
 ## Inputs for the optional embedding filter
 
 The filter consumes raw polylines from the public embedding graph and its foreground map for the same scan. Use the `prob` array from a published validation `.npz` file, or generate it with the author’s checkpoint. The probabilities are uint8 values on the native image grid. Inference uses the model’s shipped parameters, without labels or validation zones. The original submission and its `research.submit_file` entry point continue to use the version 3 U-Net pipeline. [Public notebook, checkpoint and validation files](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065) · [Filter and model files](strategies.md) · [Notebook example](../notebooks/01_curve_pq_benchmark.ipynb)
+
+The notebook includes the batch-12 cohort ledger and both learned pruning policies. Use the selected graph’s native-resolution uint8 foreground map. Pass `ranked_pruning=True` for the version 5 policy. [Usage and fitted parameters](../notebooks/01_curve_pq_benchmark.ipynb) · [Cohort IDs](validation-cohorts.json)

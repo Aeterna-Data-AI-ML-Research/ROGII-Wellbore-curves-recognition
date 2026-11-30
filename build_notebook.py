@@ -227,6 +227,32 @@ def main():
     {v3['decision']} These wells are now part of the experiment history.
     """
 
+    ledger = json.loads(Path("docs/validation-cohorts.json").read_text())
+    budget = json.loads(Path("research/history.json").read_text())["v5"]["comparisons"]["confirmation"]
+    budget_note = f"""
+    ## Rank weak curves within the coverage budget
+
+    Version 5 keeps the version 4 fit, probability cutoff and 80% minimum depth coverage.
+    It considers the weakest predicted curve first. If that curve fits the available budget,
+    remove it and debit its occupied depth bands. Otherwise try the next curve. Ties follow
+    the original curve order. The classifier uses only information available at inference.
+
+    On {budget['n']} complete scans outside classifier fitting, cutoff selection and the earlier
+    holdout, the version 4 and ranked policies scored **{budget['control'][0]:.5f}** and
+    **{budget['candidate'][0]:.5f}**. The paired gain was **{budget['delta'][0]:+.5f}**
+    (95% well-bootstrap interval {budget['ci95'][0][0]:+.5f} to {budget['ci95'][0][1]:+.5f}).
+    Six wells improved, and 21 tied. These are historical project wells drawn from the public
+    embedding feature files. A separate set of 24 previously unexamined wells is reserved.
+
+    ```python
+    paths = filter_embedding_curves(raw_graph_curves, probability_uint8, metric,
+                                    EMBEDDING_VALIDITY_MODEL, ranked_pruning=True)
+    ```
+
+    The cohort ledger below identifies reused wells, records each classifier split, and lists
+    the reserved audit wells. Use it to exclude previously exposed wells when drawing a new comparison.
+    """
+
     cells = [
         cell("overview", """
         # ROGII Curve Tracing · Curve-PQ benchmark
@@ -248,6 +274,7 @@ def main():
         | 2 | 2026-11-30 | Added decoder and precision ablations, a labeled-mask diagnostic, and two independent 24-well comparisons for minimum trace size. Kept the version 1 result and rerun profile. |
         | 3 | 2026-11-30 | Added zone-masked detector fine-tuning, development-only checkpoint selection and a paired audit on 24 fresh complete wells. Tested color-aware trace splitting on 24 more complete wells. |
         | 4 | 2026-11-30 | Added a fitted, optional validity filter for raw pixel-embedding graph predictions and a reproducible account of its well-level evaluation. |
+        | 5 | 2026-12-01 | Confirmed ranked pruning under a coverage budget on 27 wells. Recorded split overlap and reserved 24 unexamined wells. |
 
         **Subsequent local research, 30 November 2026.** On 24 complete wells, filtering the public pixel-embedding model’s curves at mean support 0.80 raised Curve-PQ from 0.69585 to 0.69954. An unconditional 0.95 cutoff lost every match on three other wells. A follow-up retained 0.80 on scans where the stricter cutoff removed too much curve coverage. On 25 separate wells, this raised Curve-PQ from 0.63813 to 0.64825, with a paired 95% interval for the gain of +0.00005 to +0.02397. On 21 further complete scans outside the public author’s validation set, the coverage-filtered embedding model scored 0.64640 against 0.56856 for the project decoder. The paired gain was +0.07784 (95% interval +0.00117 to +0.15756). These studies ran on the Mac. The first Kaggle entry uses the version 3 project decoder.
 
@@ -382,7 +409,10 @@ def main():
         cell("embedding-validity", "import json\nimport numpy as np\nfrom scipy.special import expit\n\n"
              + "EMBEDDING_VALIDITY_MODEL = " + pformat(json.loads(Path("research/embedding_validity.json").read_text()), sort_dicts=False, width=88)
              + "\n\n" + source_functions("research/embedding_filter.py",
-                                            ["embedding_curve_features", "filter_embedding_curves"]), "code"),
+                                            ["embedding_curve_features", "ranked_coverage_mask", "filter_embedding_curves"]), "code"),
+        cell("ranked-pruning-guide", budget_note),
+        cell("validation-cohorts", "# Batch 12 IDs and study roles. The reserved wells have no recorded results.\n"
+             + "VALIDATION_COHORTS = " + pformat(ledger, sort_dicts=False, compact=True, width=100), "code"),
         cell("license", "## Apache 2.0 license\n\n```text\n" + Path("LICENSE").read_text().strip() + "\n```"),
     ]
     notebook = {

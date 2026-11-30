@@ -30,12 +30,28 @@ def embedding_curve_features(parts, probability, metric):
     return values, len(bands)
 
 
-def filter_embedding_curves(curves, probability, metric, model, *, learned=True):
+def ranked_coverage_mask(match_probability, bands, score_threshold, minimum_coverage):
+    """Remove the lowest-scoring eligible curves while keeping enough curve-depth bands."""
+    keep = np.ones(len(bands), dtype=bool)
+    total = int(bands.sum())
+    available = total - int(np.ceil(minimum_coverage * total))
+    for index in np.argsort(match_probability, kind="stable"):
+        if match_probability[index] >= score_threshold:
+            break
+        # A long trace can exceed the budget while a later, shorter trace still fits.
+        if bands[index] <= available:
+            keep[index] = False
+            available -= bands[index]
+    return keep
+
+
+def filter_embedding_curves(curves, probability, metric, model, *, learned=True, ranked_pruning=False):
     """Preserve the input order and null gaps of each retained raw curve.
 
     The graph and foreground map must come from the same scan and embedding detector.
     Pass the official scorer module and the fitted parameters from embedding_validity.json.
     Set learned=False to reproduce the confidence-and-coverage control.
+    Set ranked_pruning=True to apply the learned cutoff within the coverage budget.
     """
     probability = np.asarray(probability)
     if probability.ndim != 2 or probability.dtype != np.uint8 or probability.size == 0:
@@ -58,8 +74,13 @@ def filter_embedding_curves(curves, probability, metric, model, *, learned=True)
         beta = np.asarray(model["beta"])
         standardized = (feats[keep] - model["mu"]) / model["std"]
         probability_matched = expit(beta[0] + standardized @ beta[1:])
-        proposed = keep[probability_matched >= model["score_threshold"]]
-        # Preserve the coverage control on low-confidence scans where pruning is pervasive.
-        if bands[proposed].sum() >= minimum_coverage * bands[keep].sum():
-            keep = proposed
+        if ranked_pruning:
+            selected = ranked_coverage_mask(probability_matched, bands[keep],
+                                            model["score_threshold"], minimum_coverage)
+            keep = keep[selected]
+        else:
+            proposed = keep[probability_matched >= model["score_threshold"]]
+            # Version 4 keeps the coverage control whenever its proposed removal exceeds the budget.
+            if bands[proposed].sum() >= minimum_coverage * bands[keep].sum():
+                keep = proposed
     return [curves[i] for i in keep]

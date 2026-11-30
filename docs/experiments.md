@@ -302,3 +302,23 @@ Every cached window stores the pairwise F scores and the indices of scoreable pr
 The training data contained 1,334 scored predictions. The selection cohort favored a match-probability cutoff of 0.40. On the separate 25-well holdout, the learned filter raised Curve-PQ from **0.64825 to 0.68440**, a paired gain of **+0.03616** (95% well-bootstrap interval **+0.01537 to +0.06082**, seed 30112037). Twelve wells improved, one declined and twelve tied. The filter reduced spurious curves per window from **2.6436 to 1.8637** while reducing matches from **3.0813 to 2.9500**. This is a precision–recall tradeoff with a positive net result on this holdout.
 
 The frozen parameters and standardization are in `runs/public-embedding-audit/validity-study/model.json`. A follow-up applies the same parameters and the 0.40 cutoff to the 21 wells outside the public author’s validation set, reusing cached features from the independent long-gap experiment. The primary comparison uses the original 300-row horizon. Two secondary contrasts test whether the filter and the 600-row link work well together.
+
+## Rank curve removals within a depth-coverage budget
+
+Version 4 retained all curves whenever removing every curve below match probability 0.40 would exceed a 20% coverage budget. Version 5 keeps the same classifier, cutoff, graph and budget. Visit eligible curves from lowest predicted match probability upwards and remove a curve if its occupied 50-row depth bands fit the remaining budget. A curve that exceeds the remaining budget stays. Equal scores retain the original graph ordering for the decision. Return the retained curves in their original order.
+
+| Complete-well cohort | Version 4 | Ranked pruning | Paired change and 95% interval | Improved / worse / tied |
+| --- | ---: | ---: | --- | --- |
+| Earlier selection, 24 | 0.68813 | 0.70291 | +0.01478 [+0.00338, +0.02852] | 6 / 0 / 18 |
+| Earlier holdout, 25 | 0.68440 | 0.72100 | +0.03660 [+0.01694, +0.05949] | 10 / 0 / 15 |
+| Confirmation, 27 | 0.75556 | 0.78305 | +0.02749 [+0.00746, +0.05251] | 6 / 0 / 21 |
+
+The first two cohorts were reused for development. Their gains triggered the predeclared 27-well confirmation. It included the remaining wells in the external author’s 100 feature files, all outside the classifier’s 24 fitting, 24 selection and 25 prior holdout wells. These 27 had previously been scored with the project decoder. The rule changed six of them. On the full 27, spurious curves per window fell from **1.7844 to 0.7387**. Matches went from **2.6325 to 2.6244**. The candidate removed 797 additional full-well curve predictions. The interval uses 20,000 resamples of wells, seed 30112039.
+
+The release helper reproduced every retain/remove decision on 73 cached wells. On three complete scans spanning a small change, a large change and no change, both policies reproduced all four official metrics within `1e-8`. The predeclared plan, per-well scores and summaries remain in `runs/public-embedding-audit/pruning-budget/`. The public source includes the full-well confidence filter and fitted parameters. [Filter](../research/embedding_filter.py) · [Notebook](../notebooks/01_curve_pq_benchmark.ipynb) · [Machine-readable results](../research/history.json)
+
+## Cohort overlap and the reserved audit
+
+The 108 historical project wells and the public author’s 100 feature-file wells cover **164 distinct wells** in batch 12. The 21 outside-pool replays all belong to the original project decoder audit. The 27 ranked-pruning confirmation wells comprise 24 original sampled-window holdout wells and three complete decoder-audit wells. Each confirmation has a precise scope. The ledger records every overlap relevant to fitting, selection and these comparisons.
+
+Among the 415 batch-12 wells, 251 fall outside both histories. Using only their identifiers, we selected 24 with Python’s `random.Random(20261201).sample(sorted(eligible_ids), 24)` for a future audit. Leave these out of fitting and threshold selection. The other 227 are unallocated. [Cohort ledger and reserved IDs](validation-cohorts.json)

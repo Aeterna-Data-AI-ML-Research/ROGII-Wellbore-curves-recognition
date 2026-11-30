@@ -1,6 +1,6 @@
 # Project handoff
 
-The first leaderboard entry uses the published U-Net and the color-aware decoder at model commit `2f1e0569574df0291ffda99996c1836f76c52232`. The strongest independent local evidence is a paired gain of **+0.0288 Curve-PQ** on 24 complete wells. The official public result belongs in the submission record below. [Model commit](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/commit/2f1e0569574df0291ffda99996c1836f76c52232)
+The first leaderboard entry uses the published U-Net and the color-aware decoder at model commit `2f1e0569574df0291ffda99996c1836f76c52232`. For that model, the complete-well validation showed a paired gain of **+0.0288 Curve-PQ** on 24 complete wells. The official public result belongs in the submission record below. [Model commit](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/commit/2f1e0569574df0291ffda99996c1836f76c52232)
 
 | Guide | Where to start |
 | --- | --- |
@@ -12,7 +12,7 @@ The first leaderboard entry uses the published U-Net and the color-aware decoder
 
 ## First leaderboard entry
 
-**Inference snapshot, 20:49 UTC on 30 November 2026.** The hourly check found the first-submission GPU job running and the separate CPU validation complete. The local fallback had passed 450 of 1,000 test wells. The first public score was pending. The complete-well *validation* score was 0.5540. [Private inference notebook, account access required](https://www.kaggle.com/code/moranzavdi/rogii-first-score-baseline) · [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
+**Inference snapshot, 21:49 UTC on 30 November 2026.** The hourly check found the first-submission GPU job running and the separate CPU validation complete. The local fallback had passed 590 of 1,000 test wells. The first public score was pending. The complete-well *validation* score was 0.5540. [Private inference notebook, account access required](https://www.kaggle.com/code/moranzavdi/rogii-first-score-baseline) · [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
 The cloud runner uses the organizer’s **test and tools dataset** and published checkpoint. A local run can resume from individually validated well predictions. The submitting process accepts a completed archive from either path, checks its single CSV, headers and all 1,000 IDs in sample order, then records an upload attempt before it calls Kaggle. A normal notebook run by itself does not create a leaderboard entry.
 
@@ -44,8 +44,10 @@ On a separate 24-well cohort, a local confidence filter improved the embedding m
 
 The strongest local follow-up uses the stricter confidence cut only when it preserves most curve coverage. It gained 0.01011 over fixed 0.80 on 25 separate wells. [Candidate and tradeoff](experiments.md#preserve-curve-coverage-when-filtering-confidence)
 
-On 21 complete scans outside the public author’s validation set, the candidate scored **0.64640** against **0.56856** for the first-submission model. It improved 13 wells and declined on eight. This is the lead candidate for a subsequent entry. [Independent audit and paired intervals](experiments.md#independent-checkpoint-replay-and-21-well-audit) · [Curve-recovery experiment](experiments.md#recover-missing-curves-from-the-project-decoder)
+On 21 complete scans outside the public author’s validation set, the candidate scored **0.64640** against **0.56856** for the first-submission model. It improved 13 wells and declined on eight. This established the embedding model as a candidate for a subsequent entry. [Independent audit and paired intervals](experiments.md#independent-checkpoint-replay-and-21-well-audit) · [Curve-recovery experiment](experiments.md#recover-missing-curves-from-the-project-decoder)
 
 A separately trained curve-validity filter raised 25-well holdout Curve-PQ from **0.64825 to 0.68440**. Its outside-pool check uses 21 complete wells and the frozen weights. [Learned filter and recall tradeoff](experiments.md#learn-which-predicted-curves-to-retain)
 
-The notebook preserves releases 1–4. Version 4 includes the optional learned filter and its fitted parameters. The quick profile is a smoke test. Candidate selection uses the development cohort, and promotion uses a separately sampled, complete-well comparison. Append future experiment settings, control, cohort, result and decision to the research record. Preserve negative trials so later agents can identify which factor a new test actually changes. [Notebook](../notebooks/01_curve_pq_benchmark.ipynb) · [Machine-readable history](../research/history.json) · [Public Kaggle benchmark](https://www.kaggle.com/code/moranzavdi/rogii-curve-pq-validation-benchmark)
+The notebook preserves releases 1–5. Version 4 includes the optional learned filter and its fitted parameters. Version 5 adds ranked pruning and records the cohort overlaps. On its separate 27-well confirmation, the two learned filters scored **0.75556** and **0.78305**. Six wells improved and 21 tied. The 24 reserved audit wells fall outside all previous studies. [Ranked-pruning results](experiments.md#rank-curve-removals-within-a-depth-coverage-budget) · [Cohort ledger](validation-cohorts.json)
+
+The quick profile is a smoke test. Candidate selection uses the development cohort, and promotion uses a separately sampled, complete-well comparison. Append future experiment settings, control, cohort, result and decision to the research record. Preserve negative trials so later agents can identify which factor a new test actually changes. [Notebook](../notebooks/01_curve_pq_benchmark.ipynb) · [Machine-readable history](../research/history.json) · [Public Kaggle benchmark](https://www.kaggle.com/code/moranzavdi/rogii-curve-pq-validation-benchmark)
