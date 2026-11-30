@@ -290,3 +290,11 @@ A local follow-up tests whether longer embedding-guided links can join fragments
 | Separate 25 | 0.64825 | 0.65208 | +0.00383 [−0.00572, +0.01273] | 2.6436 → 2.3681 |
 
 The longer link raised the mean on both cohorts. On the second cohort, it reduced spurious traces by 0.2755 per window and also lost 0.0369 matches per window. The interval for its Curve-PQ gain includes zero. Keep the 300-row control available and replicate on the 21 wells outside the external author’s validation pool before selecting a horizon. The follow-up freezes both horizons, recomputes both decoders on the same local features, and records control replay drift. [Independent checkpoint study](#independent-checkpoint-replay-and-21-well-audit)
+
+## Learn which predicted curves to retain
+
+The spurious-curve penalty motivates a CPU-only model that ranks curves already retained by the coverage fallback. We separated 73 public-feature wells into 24 for fitting, 24 for choosing a cutoff and 25 for a final paired check. The eight model inputs are mean and tenth-percentile foreground support, the fraction of strong support samples, unique sample count, occupied depth-band count, fraction of the vertical span occupied, number of continuous parts, and horizontal spread. Counts and spread use log transforms.
+
+Training targets come from the official one-to-one assignment in each eligible annotation window. A predicted curve contributes only where it is inside an annotated area and scoreable. Each training well contributes equal total weight. The classifier is a regularized logistic regression. Its cutoff is chosen on the selection wells from 0, 0.10, 0.20, 0.30 and 0.40 by mean Curve-PQ, with ties going to the smaller cutoff. Zero keeps the baseline. A per-well safeguard keeps the baseline if the classifier would remove over 20% of its occupied curve-depth bands.
+
+Every cached window stores the pairwise F scores and the indices of scoreable predictions. For any proposed removal, rerun the official assignment on the retained rows. Before using a well, verify its reconstructed baseline score and all three count metrics against its previously recorded result within `1e-8`. The split and study artifacts are under `runs/public-embedding-audit/validity-study/`.
