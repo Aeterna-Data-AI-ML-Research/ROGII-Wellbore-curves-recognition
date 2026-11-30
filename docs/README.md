@@ -12,13 +12,13 @@ The first leaderboard entry uses the published U-Net and the color-aware decoder
 
 ## First leaderboard entry
 
-**Inference snapshot, 21:49 UTC on 30 November 2026.** The hourly check found the first-submission GPU job running and the separate CPU validation complete. The local fallback had passed 590 of 1,000 test wells. The first public score was pending. The complete-well *validation* score was 0.5540. [Private inference notebook, account access required](https://www.kaggle.com/code/moranzavdi/rogii-first-score-baseline) · [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
+**First upload accepted, 22:50 UTC on 30 November 2026.** Kaggle finished the frozen version 3 GPU inference and accepted the resulting ZIP. Its only member is `submission.csv`, with 1,000 distinct test IDs in sample order. There are 999 nonempty predictions and one empty list. The submitted ZIP is 282,764,767 bytes with SHA-256 `c33b554747d37d5a7538a93dfd8450c5857b79efe02857a0353ad6648270bd07`. The public score is pending. The local complete-well validation score for this decoder was 0.55398. [Private inference notebook, account access required](https://www.kaggle.com/code/moranzavdi/rogii-first-score-baseline) · [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
-The cloud runner uses the organizer’s **test and tools dataset** and published checkpoint. A local run can resume from individually validated well predictions. The submitting process accepts a completed archive from either path, checks its single CSV, headers and all 1,000 IDs in sample order, then records an upload attempt before it calls Kaggle. A normal notebook run by itself does not create a leaderboard entry.
+The completed cloud run used the organizer’s **test and tools dataset** and published checkpoint. A local run can resume from individually validated well predictions. The submitting process accepts a completed archive from either path, checks its single CSV, headers and all 1,000 IDs in sample order, then records an upload attempt before it calls Kaggle. A normal notebook run by itself does not create a leaderboard entry.
 
 ### Continuing on the existing checkout
 
-The project checks both hosted jobs together once per hour. The checker stores the next UTC checkpoint as Unix seconds in `runs/first-submission/next-kaggle-check.txt`. Use the local cache and receipts between checkpoints. At a scheduled checkpoint, the read-only commands below can recover status if the checker has stopped. The private job scripts, cached predictions and receipts live under Git-ignored `runs/first-submission/` on the project volume.
+The project checked the hosted jobs together once per hour. The submission monitor also checks the score once per hour. The checker stores the next UTC checkpoint as Unix seconds in `runs/first-submission/next-kaggle-check.txt`. Use the local cache and receipts between checkpoints. At a scheduled checkpoint, the read-only commands below can recover status if the checker has stopped. The private job scripts, cached predictions and receipts live under Git-ignored `runs/first-submission/` on the project volume.
 
 ```sh
 python -m kaggle kernels status moranzavdi/rogii-first-score-baseline
