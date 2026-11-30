@@ -156,6 +156,18 @@ f505f7ee f0ff31f5 f0380104 f8c2e24d fef976a7 f73d7155
 fc47a1d1 fbaf8c72 f30fad58 f77f6fa6 f4c6b153 f2c15f2a
 ```
 
+
+| Hosted 24-well comparison | Curve-PQ | Matches | Missed | Spurious |
+| --- | ---: | ---: | ---: | ---: |
+| Project detector and color-aware decoder | 0.43772 | 1.8462 | 2.1815 | 2.6706 |
+| Public probability maps and project decoder | 0.46736 | 1.9048 | 2.1228 | 2.3811 |
+| Public probability maps and geometry-only graph | 0.49651 | 1.1806 | 2.8471 | 0.8284 |
+| Public graph with learned embeddings | **0.71069** | **2.6454** | **1.3822** | **2.1612** |
+
+The raw embedding pipeline gained **+0.27297 Curve-PQ** over the project control on these 24 wells (paired 95% interval **+0.16913 to +0.38218**). Twenty-one wells improved and three declined. With the same probability maps, enabling the embedding-based graph links raised the mean from 0.49651 to 0.71069. Merely replacing the project probability maps raised 0.43772 to 0.46736. The learned identity cues account for an important part of the gain on this cohort. Its large effect size came from the external author’s validation pool. [Results on 21 scans outside that pool](#independent-checkpoint-replay-and-21-well-audit)
+
+The downloaded report’s IDs and scoring-code SHA-256 matched the frozen local plan and scorer. All four aggregate rows were independently recomputed from its 24 per-well records in `runs/public-embedding-audit/embedding-audit.json`.
+
 ## Local confidence filtering on the embedding model
 
 On 30 November 2026, the Mac evaluated a filter that removes an entire predicted curve when the detector gives it weak support. We kept the published embedding model, its graph decoder and its probability maps fixed. For each polyline part, take every fourth point from the official one-pixel resampling, round to the nearest pixel and deduplicate pixel coordinates across the curve. At each unique pixel take the highest detector probability in its 3×3 neighborhood. Keep a curve if the mean of those values is at least 0.80. This uses predicted probabilities alone. [Source model and validation features](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065)

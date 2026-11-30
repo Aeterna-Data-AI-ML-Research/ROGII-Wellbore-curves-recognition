@@ -12,7 +12,7 @@ The first leaderboard entry uses the published U-Net and the color-aware decoder
 
 ## First leaderboard entry
 
-**Inference snapshot, 30 November 2026.** By 18:45 UTC, the hosted workers had logged 100 completed wells. The local fallback passed 200 wells. The project was awaiting its first public score. The complete-well *validation* score was 0.5540. [Private inference notebook, account access required](https://www.kaggle.com/code/moranzavdi/rogii-first-score-baseline) · [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
+**Inference snapshot, 20:49 UTC on 30 November 2026.** The hourly check found the first-submission GPU job running and the separate CPU validation complete. The local fallback had passed 450 of 1,000 test wells. The first public score was pending. The complete-well *validation* score was 0.5540. [Private inference notebook, account access required](https://www.kaggle.com/code/moranzavdi/rogii-first-score-baseline) · [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
 The cloud runner uses the organizer’s **test and tools dataset** and published checkpoint. A local run can resume from individually validated well predictions. The submitting process accepts a completed archive from either path, checks its single CSV, headers and all 1,000 IDs in sample order, then records an upload attempt before it calls Kaggle. A normal notebook run by itself does not create a leaderboard entry.
 
@@ -38,7 +38,7 @@ A fresh checkout can reproduce inference with the public checkpoint and both tes
 
 ## Evidence for the next agent
 
-A public pixel-embedding method outscored the production model on all three shared complete validation wells. A follow-up comparison on 24 predeclared wells is running on Kaggle CPU. [Three-well results](experiments.md#public-pixel-embeddings-on-shared-validation-wells) · [24-well protocol and IDs](experiments.md#predeclared-24-well-embedding-comparison)
+A public pixel-embedding method outscored the production model on all three shared complete validation wells. The Kaggle CPU comparison finished. On 24 predeclared wells the raw embedding pipeline scored 0.71069 against 0.43772 for the project control. [Three-well results](experiments.md#public-pixel-embeddings-on-shared-validation-wells) · [24-well protocol and IDs](experiments.md#predeclared-24-well-embedding-comparison)
 
 On a separate 24-well cohort, a local confidence filter improved the embedding model’s Curve-PQ from 0.69585 to 0.69954. [Confidence-filter experiment](experiments.md#local-confidence-filtering-on-the-embedding-model)
 
