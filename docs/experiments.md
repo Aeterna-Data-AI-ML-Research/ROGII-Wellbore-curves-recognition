@@ -305,7 +305,7 @@ Every cached window stores the pairwise F scores and the indices of scoreable pr
 
 The training data contained 1,334 scored predictions. The selection cohort favored a match-probability cutoff of 0.40. On the separate 25-well holdout, the learned filter raised Curve-PQ from **0.64825 to 0.68440**, a paired gain of **+0.03616** (95% well-bootstrap interval **+0.01537 to +0.06082**, seed 30112037). Twelve wells improved, one declined and twelve tied. The filter reduced spurious curves per window from **2.6436 to 1.8637** while reducing matches from **3.0813 to 2.9500**. This is a precision–recall tradeoff with a positive net result on this holdout.
 
-The frozen parameters and standardization are in `runs/public-embedding-audit/validity-study/model.json`. A follow-up applies the same parameters and the 0.40 cutoff to the 21 wells outside the public author’s validation set, reusing cached features from the independent long-gap experiment. The primary comparison uses the original 300-row horizon. Two secondary contrasts test whether the filter and the 600-row link work well together.
+The frozen parameters and standardization are in `runs/public-embedding-audit/validity-study/model.json`. The follow-up applied the same parameters and the 0.40 cutoff to the 21 wells outside the public author’s validation set, reusing cached features from the independent long-gap experiment. The primary comparison uses the original 300-row horizon. Two secondary contrasts test whether the filter and the 600-row link work well together.
 
 ## Rank curve removals within a depth-coverage budget
 
@@ -332,3 +332,24 @@ Among the 415 batch-12 wells, 251 fall outside both histories. Using only their 
 The public embedding graph sorts candidate links by cost and processes them greedily. We tested a sparse bipartite matching step for gap edges. It maximizes the number of eligible links first, then minimizes their total existing cost. Each lower endpoint and upper endpoint can participate in one gap link. The original checks for similarity between curve groups still run and all touching or within-junction candidates retain their original behavior. The graph uses the 300-row limit and the coverage filter. The learned pruning stage is disabled in both arms to isolate the change.
 
 On three pilot wells joint matching scored 0.70780 against 0.71428. The separate, predeclared 24-well comparison scored **0.63304 against 0.63797**, a paired change of **−0.00493** (95% well-bootstrap interval **−0.01166 to +0.00143**, seed 2026120102). Four wells improved, 13 declined and seven tied. Matches rose from 2.6848 to 2.7062 per window, but spurious traces rose from 2.5153 to 2.7655. Keep greedy gap matching. This trial tested the priority given to the number of eligible links. A model that estimates a calibrated cost for leaving a gap open would test a different hypothesis. The local plan and paired records are in `runs/public-embedding-audit/global-assignment/`. [Original chart-tracing research](https://openaccess.thecvf.com/content/WACV2022/html/Kato_Parsing_Line_Chart_Images_Using_Linear_Programming_WACV_2022_paper.html)
+
+## Outside-pool comparison of pruning and gap length
+
+This comparison generated embedding features directly from the published checkpoint and full-resolution training TIFFs. The 21 wells are outside the external author’s 100 feature files and were used in the original project decoder audit. Classifier weights, cutoff, horizon choices and ranked retention policy were fixed before their respective comparisons. The 24 reserved wells remain available for a fresh comparison. [Cohort IDs](validation-cohorts.json)
+
+| Model on the same 21 complete scans | Curve-PQ | Matched | Missed | Spurious |
+| --- | ---: | ---: | ---: | ---: |
+| Project first-submission decoder | 0.56856 | 2.3793 | 1.6243 | 1.9839 |
+| Coverage only, 300-row gap | 0.64640 | 2.6364 | 1.3673 | 2.3561 |
+| Coverage only, 600-row gap | 0.64786 | 2.6481 | 1.3555 | 2.2627 |
+| Version 4 classifier, 300-row gap | 0.67034 | 2.5356 | 1.4681 | 1.7926 |
+| Version 4 classifier, 600-row gap | 0.66777 | 2.5604 | 1.4432 | 1.7564 |
+| Version 5 ranked pruning, 300-row gap | 0.70933 | 2.4739 | 1.5297 | 0.7308 |
+
+The paired change for **version 5 against version 4 at 300 rows** was **+0.03899 [+0.01500, +0.06632]**. 7 wells improved, 0 declined and 14 tied. Against the project’s first-submission decoder the change was **+0.14077 [+0.06731, +0.21896]**, with 16 improving, 5 declining and 0 tied. The brackets give 95% paired bootstrap intervals, resampling complete wells 20,000 times.
+
+At 300 rows, version 4 against the coverage-only control changed Curve-PQ by **+0.02394 [+0.01187, +0.03773]**. At 600 rows, version 4 against its corresponding coverage-only control changed it by **+0.01991 [+0.00860, +0.03359]**. In the separately frozen gap comparison, increasing the horizon at fixed coverage filtering changed Curve-PQ by **+0.00147 [-0.01450, +0.01442]**. The maximum absolute change when replaying the original control was 0.00000000 Curve-PQ. The local per-well records are in `runs/public-embedding-audit/external-gap/`, `external-validity/` and `external-ranked/`. The final audit independently recomputed all six reported paired intervals from these records. [Aggregate results](../research/history.json)
+
+## First official Kaggle result
+
+Submission **59178334** earned **0.4454 public Curve-PQ** using the version 3 project model at commit `2f1e056`. The archive contained all 1,000 test IDs and passed its input-format checks. The Kaggle score belongs to this submitted model. The embedding comparisons above use training-set validation wells. [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions) · [Archive details](README.md#first-leaderboard-entry)

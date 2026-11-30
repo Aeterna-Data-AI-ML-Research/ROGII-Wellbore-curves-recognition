@@ -253,6 +253,27 @@ def main():
     the reserved audit wells. Use it to exclude previously exposed wells when drawing a new comparison.
     """
 
+    history = json.loads(Path("research/history.json").read_text())
+    official = history["first_submission"]
+    outside = history["v5"]["outside_pool_21"]["ranked"]
+    leaderboard_note = f"""
+    ## First official submission and subsequent validation
+
+    Kaggle scored the first entry at **{official['public_score']} public Curve-PQ**
+    (submission {official['submission_id']}). It used the version 3 project decoder with the
+    published U-Net. The archive contained 1,000 test wells. The 24-well validation
+    estimate for that submitted decoder was 0.55398.
+
+    On the same 21 complete validation scans outside the public embedding feature set,
+    the project decoder scored **{outside['means']['project'][0]:.5f}**, the version 4 filter
+    **{outside['means']['v4'][0]:.5f}**, and version 5 ranked pruning **{outside['means']['v5'][0]:.5f}**.
+    The paired ranked-versus-version-4 change was **{outside['primary']['delta'][0]:+.5f}**
+    (95% well-bootstrap interval {outside['primary']['ci95'][0][0]:+.5f} to {outside['primary']['ci95'][0][1]:+.5f}).
+    The embedding models’ scores in this comparison are local validation results.
+
+    [Official Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions) · [Compared pipelines and uncertainty](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/experiments.md#outside-pool-comparison-of-pruning-and-gap-length)
+    """
+
     cells = [
         cell("overview", """
         # ROGII Curve Tracing · Curve-PQ benchmark
@@ -275,11 +296,13 @@ def main():
         | 3 | 2026-11-30 | Added zone-masked detector fine-tuning, development-only checkpoint selection and a paired audit on 24 fresh complete wells. Tested color-aware trace splitting on 24 more complete wells. |
         | 4 | 2026-11-30 | Added a fitted, optional validity filter for raw pixel-embedding graph predictions and a reproducible account of its well-level evaluation. |
         | 5 | 2026-12-01 | Confirmed ranked pruning under a coverage budget on 27 wells. Recorded split overlap and reserved 24 unexamined wells. |
+        | 6 | 2026-12-01 | Recorded the official first score and independently replayed pruning policies and gap lengths on 21 complete scans. |
 
         **Subsequent local research, 30 November 2026.** On 24 complete wells, filtering the public pixel-embedding model’s curves at mean support 0.80 raised Curve-PQ from 0.69585 to 0.69954. An unconditional 0.95 cutoff lost every match on three other wells. A follow-up retained 0.80 on scans where the stricter cutoff removed too much curve coverage. On 25 separate wells, this raised Curve-PQ from 0.63813 to 0.64825, with a paired 95% interval for the gain of +0.00005 to +0.02397. On 21 further complete scans outside the public author’s validation set, the coverage-filtered embedding model scored 0.64640 against 0.56856 for the project decoder. The paired gain was +0.07784 (95% interval +0.00117 to +0.15756). These studies ran on the Mac. The first Kaggle entry uses the version 3 project decoder.
 
         [Full research history, cohorts and reproduction steps](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/experiments.md#preserve-curve-coverage-when-filtering-confidence) · [First-submission record](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/README.md#first-leaderboard-entry)
         """),
+        cell("leaderboard-and-replay", leaderboard_note),
         cell("recorded-results", read_history()),
         cell("inputs-guide", """
         ## Inputs and execution
