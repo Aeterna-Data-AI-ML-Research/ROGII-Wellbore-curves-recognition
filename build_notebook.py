@@ -246,6 +246,10 @@ def main():
         | 1 | 2026-11-30 | Reproduced the organizer's checkpoint and decoder. Compared thresholds 0.15, 0.25, and 0.35 on 12 development wells. |
         | 2 | 2026-11-30 | Added decoder and precision ablations, a labeled-mask diagnostic, and two independent 24-well comparisons for minimum trace size. Kept the version 1 result and rerun profile. |
         | 3 | 2026-11-30 | Added zone-masked detector fine-tuning, development-only checkpoint selection and a paired audit on 24 fresh complete wells. Tested color-aware trace splitting on 24 more complete wells. |
+
+        **Subsequent local research, 30 November 2026.** On 24 complete wells, filtering the public pixel-embedding model’s curves at mean support 0.80 raised Curve-PQ from 0.69585 to 0.69954. An unconditional 0.95 cutoff lost every match on three other wells. A follow-up retained 0.80 on scans where the stricter cutoff removed too much curve coverage. On 25 separate wells, this raised Curve-PQ from 0.63813 to 0.64825, with a paired 95% interval for the gain of +0.00005 to +0.02397. These studies ran on the Mac. The first Kaggle entry uses the version 3 project decoder.
+
+        [Full research history, cohorts and reproduction steps](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/experiments.md#preserve-curve-coverage-when-filtering-confidence) · [First-submission record](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/README.md#first-leaderboard-entry)
         """),
         cell("recorded-results", read_history()),
         cell("inputs-guide", """

@@ -190,3 +190,20 @@ On the 24 wells used to confirm the 0.80 rule, thresholds of 0.80, 0.85, 0.90 an
 | Spurious curves per window | 2.8804 | 2.0820 |
 
 The paired mean change was **−0.02286**, with a 95% well-bootstrap interval of **−0.07814 to +0.02015** (20,000 resamples, seed 30112029). Fifteen wells improved, five tied and four declined. Three wells lost every match, falling from 0.4584, 0.3517 and 0.1599 to zero. Those three losses outweighed the gains elsewhere. Keep the 0.80 rule. Test any future change against the frequency of entire wells losing their matches, alongside average Curve-PQ. The frozen plan, development selection and separate confirmation report are in `runs/public-embedding-audit/threshold-study/`.
+
+## Preserve curve coverage when filtering confidence
+
+After the 0.95 cutoff lost every match on three wells, we froze a per-well fallback before evaluating a new cohort. First build the 0.80 and 0.95 curve sets. For each curve, count the distinct 50-row depth bands hit by its four-pixel samples. Sum those counts over each set, allowing distinct curves in the same depth band to count separately. Use the 0.95 set only when its sum retains at least 80% of the 0.80 set’s sum. Otherwise use the 0.80 set. The decision uses predictions from that scan alone. [Probability sampling and confidence definition](#local-confidence-filtering-on-the-embedding-model)
+
+The 24 wells used to diagnose the failure improved from 0.62498 to 0.63797 under this rule, and no well lost every match. That sample informed the safeguard. Confirmation used all 25 remaining wells from the public author’s feature set after excluding the pilot, both threshold-study cohorts and the hosted audit. The rule and cohort were fixed before scoring. Seventeen of the 25 had appeared in older project experiments with different decoders. These wells were unseen by this confidence-filter study. The public author had used all 25 for validation.
+
+| Separate 25-well confirmation | Fixed 0.80 | Coverage fallback |
+| --- | ---: | ---: |
+| Curve-PQ | 0.63813 | 0.64825 |
+| Matches per window | 3.1147 | 3.0813 |
+| Missed curves per window | 1.4847 | 1.5181 |
+| Spurious curves per window | 2.7961 | 2.6436 |
+
+The paired gain was **+0.01011 Curve-PQ**. Its 95% well-bootstrap interval was **+0.00005 to +0.02397** (20,000 resamples, seed 30112030). The rule chose the stricter threshold on 14 of 25 wells. Nine scores improved, one declined and fifteen tied. No well lost all its matches. The candidate traded a small drop in matches for fewer spurious curves. Carry this rule forward for independent validation of the embedding pipeline. The original 0.80 study and this study used different cohorts, so their gains cannot be added.
+
+On the project volume, `runs/public-embedding-audit/coverage-study/` holds the frozen plan, per-well coverage ratios and scores. Run `python runs/public-embedding-audit/local-research/coverage.py confirmation` from the repository root with the stored public validation features. [Public source and feature files](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065)
