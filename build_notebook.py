@@ -3,6 +3,7 @@
 import ast
 import json
 from pathlib import Path
+from pprint import pformat
 from textwrap import dedent
 
 from benchmark import NOTEBOOK, reference_nodes
@@ -246,6 +247,7 @@ def main():
         | 1 | 2026-11-30 | Reproduced the organizer's checkpoint and decoder. Compared thresholds 0.15, 0.25, and 0.35 on 12 development wells. |
         | 2 | 2026-11-30 | Added decoder and precision ablations, a labeled-mask diagnostic, and two independent 24-well comparisons for minimum trace size. Kept the version 1 result and rerun profile. |
         | 3 | 2026-11-30 | Added zone-masked detector fine-tuning, development-only checkpoint selection and a paired audit on 24 fresh complete wells. Tested color-aware trace splitting on 24 more complete wells. |
+        | 4 | 2026-11-30 | Added a fitted, optional validity filter for raw pixel-embedding graph predictions and a reproducible account of its well-level evaluation. |
 
         **Subsequent local research, 30 November 2026.** On 24 complete wells, filtering the public pixel-embedding model’s curves at mean support 0.80 raised Curve-PQ from 0.69585 to 0.69954. An unconditional 0.95 cutoff lost every match on three other wells. A follow-up retained 0.80 on scans where the stricter cutoff removed too much curve coverage. On 25 separate wells, this raised Curve-PQ from 0.63813 to 0.64825, with a paired 95% interval for the gain of +0.00005 to +0.02397. On 21 further complete scans outside the public author’s validation set, the coverage-filtered embedding model scored 0.64640 against 0.56856 for the project decoder. The paired gain was +0.07784 (95% interval +0.00117 to +0.15756). These studies ran on the Mac. The first Kaggle entry uses the version 3 project decoder.
 
@@ -355,6 +357,32 @@ def main():
         """),
         cell("production-code", "import csv\nimport io\nimport os\nimport tempfile\nimport zipfile\n\n" +
              source_functions("research/submit_file.py", ["write_predictions"]), "code"),
+        cell("embedding-validity-guide", """
+        ## Apply the learned filter to embedding predictions
+
+        Use the foreground map and raw graph curves from the same scan and the published
+        ResNet-34 embedding checkpoint. The map must be a two-dimensional uint8 array at native
+        resolution. Supply the polylines returned by the public notebook’s `curves_v2`.
+        The filter first removes weakly supported curves and then estimates which remaining
+        curves are likely to match a label. Both stages preserve a minimum amount of predicted
+        coverage on each scan. Inference uses the scan’s predictions and the fitted parameters.
+
+        ```python
+        paths = filter_embedding_curves(raw_graph_curves, probability_uint8, metric, EMBEDDING_VALIDITY_MODEL)
+        control = filter_embedding_curves(raw_graph_curves, probability_uint8, metric, EMBEDDING_VALIDITY_MODEL, learned=False)
+        ```
+
+        We fitted the classifier on 24 wells and selected its 0.40 cutoff on a different 24.
+        On 25 held-out wells, Curve-PQ rose from **0.64825 to 0.68440** (paired gain **+0.03616**,
+        95% well-bootstrap interval **+0.01537 to +0.06082**). It reduced both spurious curves
+        and some valid matches. The first project submission uses the version 3 decoder.
+
+        [Source embedding model and graph](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065) · [Study protocol and results](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/experiments.md#learn-which-predicted-curves-to-retain)
+        """),
+        cell("embedding-validity", "import json\nimport numpy as np\nfrom scipy.special import expit\n\n"
+             + "EMBEDDING_VALIDITY_MODEL = " + pformat(json.loads(Path("research/embedding_validity.json").read_text()), sort_dicts=False, width=88)
+             + "\n\n" + source_functions("research/embedding_filter.py",
+                                            ["embedding_curve_features", "filter_embedding_curves"]), "code"),
         cell("license", "## Apache 2.0 license\n\n```text\n" + Path("LICENSE").read_text().strip() + "\n```"),
     ]
     notebook = {

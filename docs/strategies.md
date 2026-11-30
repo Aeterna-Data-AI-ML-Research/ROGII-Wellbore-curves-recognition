@@ -47,4 +47,6 @@ Increasing the embedding graph’s maximum gap from 300 to 600 rows raised avera
 
 A learned curve-validity filter trained on 24 wells and selected on a different 24 raised 25-well holdout Curve-PQ from 0.64825 to 0.68440. It removed false curves while dropping some real matches. Test the fixed 0.40 operating point outside the public author’s validation set before choosing it for submission. [Learned filter study](experiments.md#learn-which-predicted-curves-to-retain)
 
+The reusable inference helper accepts the raw graph curves, their native uint8 foreground map, the official scorer module and the fitted JSON parameters. It preserves curve order and gap markers. Passing `learned=False` reproduces the coverage-only control. The packaged helper reproduced all four recorded 25-well holdout metrics. [Filter implementation](../research/embedding_filter.py) · [Fitted parameters and feature order](../research/embedding_validity.json) · [Notebook usage](../notebooks/01_curve_pq_benchmark.ipynb)
+
 The priorities are hypotheses for new experiments. Earlier trials, including the generic junction decoder and five-batch training pilot, have measured failure modes that should inform their design. [Dead ends](dead-ends.md) · [Mask diagnostic](../research/mask_identity.py) · [Label geometry](../research/label_geometry.py)
