@@ -259,6 +259,8 @@ This local experiment freezes the embedding model’s coverage fallback and pres
 
 The three shared pilot wells check execution. The fixed rule then runs on all 24 original sampled-window holdout wells, scored as complete wells. These are historical project wells. All 27 scans, RGB-model outputs and annotations are on the Mac. The primary outcome is paired Curve-PQ against the unchanged embedding predictions. Secondary outcomes count recovered matches, additional spurious curves, and scans that change. The frozen plan and reusable project-curve cache are in `runs/public-embedding-audit/curve-recovery/`. The initial file-level baseline continues to use the version 3 project decoder.
 
+The three-well pilot added no curves. On the fixed 24-well comparison, the rule added **eight curves to five wells**. It recovered **zero additional matches**. Curve-PQ fell from **0.71606 to 0.71521** (paired change **−0.00085**, 95% interval **−0.00168 to −0.00018**). All five affected wells declined and 19 tied. Spurious curves increased by 0.0241 per window. Omit additive recovery with this rule. A later attempt would need a way to distinguish a missing labeled trace from visually plausible clutter.
+
 ## Choose a decoder from the scan’s ink color
 
 The project decoder won eight of the 21 outside-pool audit wells. We tested whether a single image feature could predict which decoder to run. Resize each RGB scan by nearest-neighbor sampling to at most 512 columns and 4,096 rows. Among pixels whose minimum RGB channel is below 160, measure the fraction with a maximum-minus-minimum channel difference of at least 32. This gives an ink-color fraction using only the input image.
@@ -266,6 +268,8 @@ The project decoder won eight of the 21 outside-pool audit wells. We tested whet
 The first hypothesis favored the color-aware project decoder on color-rich scans. Switching to it above the 25th, 50th or 75th percentile of development ink color scored 0.53911, 0.57199 or 0.62510, below 0.64640 for always using the coverage-filtered embedding model. We rejected that direction.
 
 The development data suggested a different hypothesis for very low-color scans. Switching to the project decoder below **0.06662767545** color fraction scored 0.67584 on those same 21 development wells. We froze this cutoff before testing it on the 24 separate curve-recovery confirmation wells. The candidate uses the embedding pipeline on all other scans. Its development gain is exploratory. Source measurements and selection are under `runs/public-embedding-audit/color-routing/`.
+
+The separate 24-well comparison switched only two wells to the project model. Both declined and the remaining 22 tied. Mean Curve-PQ fell from **0.71606 to 0.71008**, a paired change of **−0.00598** (95% interval **−0.01738 to 0.00000**). The development advantage did not replicate. Use the embedding model throughout for this candidate family.
 
 ## Where the embedding model loses Curve-PQ
 
