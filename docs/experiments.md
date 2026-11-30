@@ -247,3 +247,18 @@ The project decoder won eight of the 21 outside-pool audit wells. We tested whet
 The first hypothesis favored the color-aware project decoder on color-rich scans. Switching to it above the 25th, 50th or 75th percentile of development ink color scored 0.53911, 0.57199 or 0.62510, below 0.64640 for always using the coverage-filtered embedding model. We rejected that direction.
 
 The development data suggested a different hypothesis for very low-color scans. Switching to the project decoder below **0.06662767545** color fraction scored 0.67584 on those same 21 development wells. We froze this cutoff before testing it on the 24 separate curve-recovery confirmation wells. The candidate uses the embedding pipeline on all other scans. Its development gain is exploratory. Source measurements and selection are under `runs/public-embedding-audit/color-routing/`.
+
+## Where the embedding model loses Curve-PQ
+
+For the 25 coverage-fallback confirmation wells, capture the official scorer’s results on each eligible 1,600-row window. For a window with `m` matches, `u` missed curves and `v` spurious curves, write `D = m + 0.5u + 0.5v`. Its score deficit splits exactly into `0.5u/D` for missed curves, `0.5v/D` for spurious curves and `m/D − Curve-PQ` for imperfect geometry among matched pairs. Average windows within each well and then weight wells equally. Unmatched curves can reflect geometry, identity or detection errors. [Scorer definition](competition.md#how-curve-pq-rewards-a-trace)
+
+| Across 1,230 eligible windows in 25 wells | Curve-PQ points |
+| --- | ---: |
+| Achieved score | 0.64825 |
+| Penalty from spurious curves | 0.20686 |
+| Penalty from missed curves | 0.09610 |
+| Penalty from imperfect geometry on matched pairs | 0.04880 |
+
+Spurious curves accounted for 58.8% of the observed 0.35175-point deficit. The three penalties are accounting terms. Removing one prediction or joining two traces can also change which pairs match. In windows with at least four annotated curves, the score averaged 0.51380 (15 contributing wells, 705 windows). Single-curve windows averaged 0.76063 (nine contributing wells, 178 windows). Each subgroup weights its contributing wells equally. We verified that reconstructing all 25 complete-well scores reproduced the original study to within `1e-9`. The local breakdown is in `runs/public-embedding-audit/error-budget/summary.json`.
+
+A local follow-up tests whether longer embedding-guided links can join fragments. It changes only the public graph’s maximum candidate gap from 300 to 600 rows. Other graph settings and the coverage filter stay fixed. The training-label diagnostic found that 10% of annotated gaps exceeded 334 rows. Compare the existing 24- and 25-well coverage-study cohorts separately, with fixed inputs and 20,000 well-level resamples using seed 30112034. Neither the deficit calculation nor the gap experiment uses test labels.

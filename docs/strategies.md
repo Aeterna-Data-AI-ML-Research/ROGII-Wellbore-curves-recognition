@@ -41,4 +41,6 @@ A 0.95 confidence floor selected on development lost all matches on three of 24 
 
 The leading embedding-filter candidate uses 0.95 only if it preserves 80% of the 0.80 set’s curve-depth coverage. On a separate 25-well check it scored 0.64825 against 0.63813 for fixed 0.80. A subsequent 21-well CPU audit outside the public author’s validation pool confirmed a gain of +0.07784 against the first-submission model and +0.00825 against fixed 0.80. [Coverage rule](experiments.md#preserve-curve-coverage-when-filtering-confidence) · [Independent 21-well audit](experiments.md#independent-checkpoint-replay-and-21-well-audit)
 
+Spurious curves account for 0.20686 points of the leading model’s 0.35175-point score deficit on the 25-well cohort. Prioritize precision in crowded windows, and verify that a new filter or link preserves real curves. [Window-level score breakdown](experiments.md#where-the-embedding-model-loses-curve-pq)
+
 The priorities are hypotheses for new experiments. Earlier trials, including the generic junction decoder and five-batch training pilot, have measured failure modes that should inform their design. [Dead ends](dead-ends.md) · [Mask diagnostic](../research/mask_identity.py) · [Label geometry](../research/label_geometry.py)
