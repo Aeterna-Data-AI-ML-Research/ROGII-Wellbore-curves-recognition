@@ -168,6 +168,13 @@ The raw embedding pipeline gained **+0.27297 Curve-PQ** over the project control
 
 The downloaded report’s IDs and scoring-code SHA-256 matched the frozen local plan and scorer. All four aggregate rows were independently recomputed from its 24 per-well records in `runs/public-embedding-audit/embedding-audit.json`.
 
+
+### Frozen filter on the 24-well hosted cohort
+
+Once the four-way controls were available, the Mac decoded the same saved public feature maps and tested the previously frozen coverage fallback. The raw local graph scored 0.71067, fixed 0.80 scored 0.71432, and the coverage fallback scored **0.72661**. Its paired change versus the local raw graph was **+0.01594** (95% interval +0.00671 to +0.02813), with 15 improvements and nine ties. Against fixed 0.80 it gained **+0.01229** (interval +0.00455 to +0.02225). Seventeen wells used the stricter threshold. Spurious counts fell from 2.1619 to 1.8792 per window versus raw, while matches moved from 2.6454 to 2.6408.
+
+**Replay check.** The local raw mean differed from the hosted raw mean by 0.000015. Nine individual wells exceeded the original per-well tolerance of 0.0001, with a maximum absolute difference of 0.000982. We then supplied identical serialized local curves to the Mac scorer and the official Linux x86-64 kernel in a local container. Their raw scores agreed on all 24 wells. The end-to-end hosted decoding discrepancy remains unexplained. All filter deltas above compare methods using the same locally decoded curves. The native comparison is recorded in `runs/public-embedding-audit/hosted-filter-check/linux-native/summary.json`.
+
 ## Local confidence filtering on the embedding model
 
 On 30 November 2026, the Mac evaluated a filter that removes an entire predicted curve when the detector gives it weak support. We kept the published embedding model, its graph decoder and its probability maps fixed. For each polyline part, take every fourth point from the official one-pixel resampling, round to the nearest pixel and deduplicate pixel coordinates across the curve. At each unique pixel take the highest detector probability in its 3×3 neighborhood. Keep a curve if the mean of those values is at least 0.80. This uses predicted probabilities alone. [Source model and validation features](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065)
