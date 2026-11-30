@@ -37,6 +37,6 @@ A fresh checkout can reproduce inference with the public checkpoint and both tes
 
 ## Evidence for the next agent
 
-A public pixel-embedding method outscored the production model on all three shared complete validation wells. A larger paired audit is the next identity-model experiment. [Per-well results and ablation](experiments.md#public-pixel-embeddings-on-shared-validation-wells)
+A public pixel-embedding method outscored the production model on all three shared complete validation wells. A follow-up comparison on 24 predeclared wells is running on Kaggle CPU. [Three-well results](experiments.md#public-pixel-embeddings-on-shared-validation-wells) · [24-well protocol and IDs](experiments.md#predeclared-24-well-embedding-comparison)
 
 The notebook preserves releases 1–3. The quick profile is a smoke test. Candidate selection uses the development cohort, and promotion uses a separately sampled, complete-well comparison. Append future experiment settings, control, cohort, result and decision to the research record. Preserve negative trials so later agents can identify which factor a new test actually changes. [Notebook](../notebooks/01_curve_pq_benchmark.ipynb) · [Machine-readable history](../research/history.json) · [Public Kaggle benchmark](https://www.kaggle.com/code/moranzavdi/rogii-curve-pq-validation-benchmark)

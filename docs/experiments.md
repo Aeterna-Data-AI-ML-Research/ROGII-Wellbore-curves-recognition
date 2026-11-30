@@ -140,3 +140,18 @@ The public graph with embeddings recovered 3.86 matches per window on average, a
 To reproduce, use the notebook version linked above and its `valdump/<well>.npz` outputs for these three IDs. With the published default `P2` settings, call `curves_v2(prob, (y, x, e))` and `curves_v2(prob, None)`. Parse each result with the official scorer and call `score_well(..., details=True, chunk=1600)` using that well’s batch-12 labels and zones. Obtain the project controls from `per_well[id]["ink_split"]` in `runs/multibatch/decoder-audit.json`. The local comparison is saved in `runs/public-embedding-audit/comparison.json`. [Data and scorer](competition.md) · [Project audit](../research/decoder_audit.py)
 
 **Decision.** Evaluate the two full pipelines on a larger, predeclared cohort with frozen thresholds. The observed mean gain of 0.2492 is exploratory and comes from three wells. The author’s own run log reports 0.6655 on their 100-well validation group. The title’s leaderboard figure of 0.5999 is author-reported. The first project submission uses the previously validated decoder.
+
+## Predeclared 24-well embedding comparison
+
+The follow-up protocol was fixed on 30 November 2026 before running the comparison. From the public notebook’s 100 saved batch-12 validation wells, exclude the project’s 108 previously evaluated wells. This leaves 56 eligible IDs. Sample 24 without replacement from their sorted IDs using Python’s `random.Random(30112026)`. All 24 are new to the project. The external author previously used the 100-well pool for validation. [External inputs and notebook](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065) · [Validation job, account access required](https://www.kaggle.com/code/moranzavdi/rogii-paired-embedding-validation)
+
+The primary comparison is the published embedding pipeline against the project’s frozen production pipeline. Run both on the same complete wells and use the official 1,600-row-window scorer. Report mean paired Curve-PQ change and a percentile 95% interval from 20,000 well-level bootstrap resamples with seed 30112026. The two secondary arms use the public probability maps with either the project color-aware decoder at its existing 0.15 threshold or the public geometry-only graph. They diagnose the contribution of the probability maps and the learned identity cues. All settings remain fixed for the cohort.
+
+The IDs in evaluation order are:
+
+```text
+f9ef7e29 fe2dbcbc f214cd83 f4597a02 f606f969 fb39fad0
+f29e0022 fe652f42 faebf28d fb02dad8 f301a88d f54e49c7
+f505f7ee f0ff31f5 f0380104 f8c2e24d fef976a7 f73d7155
+fc47a1d1 fbaf8c72 f30fad58 f77f6fa6 f4c6b153 f2c15f2a
+```
