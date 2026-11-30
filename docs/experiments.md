@@ -155,3 +155,21 @@ f29e0022 fe652f42 faebf28d fb02dad8 f301a88d f54e49c7
 f505f7ee f0ff31f5 f0380104 f8c2e24d fef976a7 f73d7155
 fc47a1d1 fbaf8c72 f30fad58 f77f6fa6 f4c6b153 f2c15f2a
 ```
+
+## Local confidence filtering on the embedding model
+
+On 30 November 2026, the Mac evaluated a filter that removes an entire predicted curve when the detector gives it weak support. We kept the published embedding model, its graph decoder and its probability maps fixed. For each polyline part, take every fourth point from the official one-pixel resampling, round to the nearest pixel and deduplicate pixel coordinates across the curve. At each unique pixel take the highest detector probability in its 3×3 neighborhood. Keep a curve if the mean of those values is at least 0.80. This uses predicted probabilities alone. [Source model and validation features](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065)
+
+On the three pilot wells, filtering all curves raised Curve-PQ from 0.7012 to 0.7039. Applying the same filter only to curves spanning fewer than 512 rows scored 0.7024. We selected the all-curve rule, froze it, then evaluated it on all 24 wells from the project’s historical sampled-window holdout, this time processing the complete wells. These 24 wells are disjoint from the three pilot wells and from the 24 wells in the hosted head-to-head comparison. They were in the external author’s validation pool. [Holdout selection](../research/experiment.py)
+
+| Complete-well confirmation | Published embedding pipeline | With 0.80 filter |
+| --- | ---: | ---: |
+| Curve-PQ | 0.695850 | 0.699536 |
+| Matched curves per window | 2.5551 | 2.5551 |
+| Missed curves per window | 1.1088 | 1.1088 |
+| Spurious curves per window | 3.0332 | 2.9655 |
+| Predicted curves across all 24 complete scans | 2,534 | 2,350 |
+
+The paired gain was **+0.003686 Curve-PQ**, with a 95% well-bootstrap interval of **+0.000831 to +0.008598** (20,000 resamples, seed 30112027). Thirteen wells improved and eleven tied. Every well retained its original match count. Keep the filter as a candidate for an embedding-based entry. Its effect on the public leaderboard is unmeasured.
+
+The project volume contains the frozen IDs, per-well scores and aggregate result in `runs/public-embedding-audit/local-confidence/`. From the repository root, run `python runs/public-embedding-audit/local-research/local_confidence.py all --manifest runs/public-embedding-audit/local-confidence/confirmation-plan.json`, then `python runs/public-embedding-audit/local-research/summarize.py`. The local runner needs NumPy, SciPy and OpenCV. These scripts read the published `valdump` files and local batch-12 labels without GPU or network access.

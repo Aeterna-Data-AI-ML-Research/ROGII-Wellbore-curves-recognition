@@ -35,4 +35,6 @@ The 12 development wells, two groups of 24 sampled-window evaluation wells, 24 c
 
 The first identity-model pilot is complete. On the three full wells shared with a public pixel-embedding notebook, its model scored **0.7012** against **0.4520** for the project’s selected pipeline. The embedding model gained matches on this sample, with more extra curves. The next comparison should use a larger, independently fixed cohort and report both effects. [Three-well comparison and reproduction details](experiments.md#public-pixel-embeddings-on-shared-validation-wells)
 
+For an embedding-based entry, retain the 0.80 whole-curve confidence filter as a candidate. It raised Curve-PQ by 0.00369 on 24 separate complete wells, with 13 improving and 11 tied. The matched-curve count held steady on every well. [Filter definition, controls and uncertainty](experiments.md#local-confidence-filtering-on-the-embedding-model)
+
 The priorities are hypotheses for new experiments. Earlier trials, including the generic junction decoder and five-batch training pilot, have measured failure modes that should inform their design. [Dead ends](dead-ends.md) · [Mask diagnostic](../research/mask_identity.py) · [Label geometry](../research/label_geometry.py)
