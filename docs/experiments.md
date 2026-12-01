@@ -353,3 +353,32 @@ At 300 rows, version 4 against the coverage-only control changed Curve-PQ by **+
 ## First official Kaggle result
 
 Submission **59178334** earned **0.4454 public Curve-PQ** using the version 3 project model at commit `2f1e056`. The archive contained all 1,000 test IDs and passed its input-format checks. The Kaggle score belongs to this submitted model. The embedding comparisons above use training-set validation wells. [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions) · [Archive details](README.md#first-leaderboard-entry)
+
+## Second entry and previously unused validation wells
+
+The second entry freezes the public embedding checkpoint, 300-row gap graph and ranked-pruning filter at revision `950d091`. On the 24 batch-12 wells drawn before inspecting either scans or scores, the first model scored **0.44636**, raw embeddings **0.62395**, the version 4 filter **0.68607**, and ranked pruning **0.72400**. All four used the same complete wells and official Curve-PQ. The first model ran on the Mac GPU. The embedding model used local FP32 CPU inference.
+
+| Ranked-pruning comparison | Paired change, 95% well-bootstrap interval | Improved / worse / tied |
+| --- | --- | --- |
+| Against submitted version 3 | +0.27764 [+0.16810, +0.39174] | 21 / 3 / 0 |
+| Against version 4 | +0.03793 [+0.01295, +0.06729] | 7 / 1 / 16 |
+| Against raw embeddings | +0.10005 [+0.06778, +0.13491] | 23 / 1 / 0 |
+
+Against version 3, matched curves per window rose from 2.6437 to 3.1137, missed curves fell from 2.3917 to 1.9217 and spurious curves fell from 2.9386 to 0.6478. These 24 wells have now been evaluated. Exclude them from future claims of first-use validation. The saved plan, per-well results and 20,000-resample paired analysis are in `runs/second-submission/fresh-audit/`. [Locked IDs](validation-cohorts.json)
+
+### What filtering alone could recover
+
+A diagnostic used annotation labels to find the best subset of predictions independently in each official scoring window. It maximizes twice the sum of matched pair F-scores divided by the number of annotations plus the number of kept predictions. The implementation uses fractional assignment and was checked against exhaustive deletion on small matrices. On the earlier 25-well holdout, ranked pruning scored 0.72100. Perfect window-specific deletion of its remaining curves reached 0.78236. Allowing selection from all curves admitted by the coverage stage reached 0.79756. Both are optimistic ceilings for pure deletion on this fixed pool. Recovering missing paths or repairing geometry can exceed them. The corresponding figures on 24 selection wells were 0.70291, 0.74019 and 0.74925.
+
+### Additional graph and classifier experiments
+
+| Experiment | Outcome and decision |
+| --- | --- |
+| Recalibrate ranked-pruning cutoff | The 24-well selection moved from 0.40 to 0.50. On 25 separate wells it fell from 0.72100 to 0.71737, losing 0.0456 matches per window. Retain 0.40. |
+| Restore high-confidence rejected curves | A fitted match probability of at least 0.80, at least four depth bands and foreground support between 0.80 and 0.95 restored zero curves on 24 development wells. |
+| Change graph foreground threshold | Cutoffs 96, 128 and 160 scored 0.69932, 0.70291 and 0.69239 on the same 24 wells. Retain 128. |
+| Correct the sign of the upper endpoint slope | A least-squares slope is invariant to reversing both coordinate arrays. Removing the extra minus sign improved 25-well Curve-PQ by 0.00541, with interval −0.00257 to +0.01263. On 21 outside-pool scans it changed Curve-PQ by −0.00208, with interval −0.01370 to +0.00816. No promotion. |
+| Use embeddings close to gap endpoints | Blending the first or last 32 rows with the whole-fragment embedding failed the development comparison against the slope-corrected control. |
+| Learn a distance from within-curve variation | A covariance adjustment fitted on 24 labeled wells gained 0.00874 on 24 selection wells. On 25 confirmation wells it lost 0.00748 and 0.1093 matches per window. Retain the original Euclidean distance. |
+
+Local scripts, frozen settings and signed comparisons are in `runs/second-submission/research/` and the corresponding study directories under `runs/second-submission/`.

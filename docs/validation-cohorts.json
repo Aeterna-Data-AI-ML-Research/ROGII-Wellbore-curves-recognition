@@ -7,7 +7,8 @@
     "exposed_union": 164,
     "unexposed_before_reservation": 251,
     "reserved_new_audit": 24,
-    "remaining_unallocated": 227
+    "remaining_unallocated": 227,
+    "evaluated_union_after_reserved_audit": 188
   },
   "definitions": {
     "exposed_union": "Union of the historical project wells and all 100 public feature-file wells, including wells previously used for model fitting, selection, diagnosis or evaluation.",
@@ -29,7 +30,7 @@
   "reservation": {
     "seed": 20261201,
     "sampler": "random.Random(seed).sample(sorted(eligible_ids), 24)",
-    "status": "Reserved for a future release comparison. No predictions or scores have been inspected."
+    "status": "Completed paired evaluation of version 3, raw embeddings, version 4 and ranked pruning. These 24 IDs now count as historical."
   },
   "cohorts": {
     "project_window_development": [
