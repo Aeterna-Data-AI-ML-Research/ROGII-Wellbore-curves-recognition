@@ -335,7 +335,7 @@ On three pilot wells joint matching scored 0.70780 against 0.71428. The separate
 
 ## Outside-pool comparison of pruning and gap length
 
-This comparison generated embedding features directly from the published checkpoint and full-resolution training TIFFs. The 21 wells are outside the external author’s 100 feature files and were used in the original project decoder audit. Classifier weights, cutoff, horizon choices and ranked retention policy were fixed before their respective comparisons. The 24 reserved wells remain available for a fresh comparison. [Cohort IDs](validation-cohorts.json)
+This comparison generated embedding features directly from the published checkpoint and full-resolution training TIFFs. The 21 wells are outside the external author’s 100 feature files and were used in the original project decoder audit. Classifier weights, cutoff, horizon choices and ranked retention policy were fixed before their respective comparisons. The subsequent 24-well audit is recorded below. [Cohort IDs](validation-cohorts.json)
 
 | Model on the same 21 complete scans | Curve-PQ | Matched | Missed | Spurious |
 | --- | ---: | ---: | ---: | ---: |
@@ -382,3 +382,85 @@ A diagnostic used annotation labels to find the best subset of predictions indep
 | Learn a distance from within-curve variation | A covariance adjustment fitted on 24 labeled wells gained 0.00874 on 24 selection wells. On 25 confirmation wells it lost 0.00748 and 0.1093 matches per window. Retain the original Euclidean distance. |
 
 Local scripts, frozen settings and signed comparisons are in `runs/second-submission/research/` and the corresponding study directories under `runs/second-submission/`.
+
+## Paired evidence across 56 evaluation wells
+
+The first and second submitted pipelines ran on two disjoint samples of complete batch-12 wells. The 24-well audit used local CPU embedding inference and the 32-well audit used MPS embedding inference. The older U-Net used MPS in both. The 32-well baseline replay followed the frozen geometry comparison. The combined interval resamples complete wells within each cohort and preserves the 24/32 allocation.
+
+| Wells | First model | Second model | Paired change and 95% interval |
+| ---: | ---: | ---: | --- |
+| 24 | 0.44636 | 0.72400 | +0.27764 [+0.16990, +0.38932] |
+| 32 | 0.41917 | 0.68359 | +0.26442 [+0.18036, +0.35190] |
+| 56 | 0.43082 | 0.70091 | +0.27009 [+0.20367, +0.33862] |
+
+Across 56 wells the embedding pipeline won 49, lost 6 and tied 1. Matched traces per window rose from 2.369 to 2.923, misses fell from 2.491 to 1.936, and spurious traces fell from 3.028 to 0.886. Sampling, selection and decisions are recorded by well. [Cohort ledger](validation-cohorts.json) · [Aggregate history](../research/history.json)
+
+### Curve identity and local filtering
+
+The foreground audit used 931 official windows on 21 wells. At the production threshold, 97.39% of annotated curve samples had a predicted foreground pixel within four pixels, averaging within wells. This measures coverage and leaves foreground precision and identity open. An annotation-assisted diagnostic reassigned existing geometry to the closest true curve by majority vote within the annotated area. It scored 0.73982 when assigning whole ranked curves, 0.80943 when assigning their individual parts, and 0.83568 when assigning parts before filtering. The ordinary ranked decoder scored 0.70933 on those same scans. The diagnostic uses labels and provides no test-time prediction.
+
+The merge guard keeps two components separate when their horizontal spans are more than eight pixels apart at three consecutive 16-row samples. The window classifier combines eight whole-curve features with the same eight computed locally. Its regularized logistic fit used 2,641 labeled curve-window observations from 24 fitting wells, with equal total weight per well. We selected its 0.40 cutoff on 24 other wells. The classifier removes weak 1,600-row sections and keeps the identities of surviving parts.
+
+| Evidence | Ranked control | Guard only | Window filter only | Guard and filter | Combined paired change, 95% interval |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 21 historical wells | 0.70933 | 0.75685 | 0.71922 | 0.76782 | +0.05849 [+0.01438, +0.11421] |
+| 24 prior audit wells | 0.72400 | 0.74521 | 0.73445 | 0.75689 | +0.03290 [+0.00782, +0.06947] |
+| 32 previously unused wells | 0.68359 | 0.68574 | 0.68963 | 0.69251 | +0.00892 [-0.00556, +0.02271] |
+
+The locked 32-well result is the most informative comparison for choosing a new entry. It gained 0.00892 on average with 18 wins, five losses and nine ties. It reduced spurious traces by 0.448 per window and lost 0.087 matches. The interval still includes zero. The public second entry uses the frozen ranked control.
+
+Depth-local graph reconstruction used 6,400-row cores with a 256-row halo on both ends. The decoder matched neighboring traces one to one across the overlap at a minimum pair F of 0.65. Its paired gains against ranked pruning were +0.04469 on 24 development wells, +0.00159 on 25 confirmation wells, +0.02695 on the historical 21, and +0.02729 on the later 24. Combining that decoder with the guard reached 0.76277 on the later 24, compared with 0.72400 for the ranked control. The 32-well locked protocol tested the guard and window classifier. Its results cannot establish the benefit of the depth-local graph.
+
+### Models and alternatives evaluated on the Mac
+
+| Trial | Result on held-out complete wells | Decision |
+| --- | --- | --- |
+| Refine the six embedding output filters on labeled instance crops | +0.00225 on 21 wells, interval −0.03342 to +0.03083, with unchanged foreground maps | Keep the published weights. |
+| Train identities across different depths | A residual model learned from 640 pairs of crops on 64 earlier-batch wells. On 160 pairs from 16 other wells, same-ID distance fell from 0.657 to 0.461 while distinct IDs below distance one increased from 6.2% to 14.4%. Full-well delta on the 24 confirmation wells was +0.00073 [-0.01705, +0.01522]. | The distance improvement did not yield a reliable Curve-PQ gain. |
+| Learn graph-edge order | A regularized model fitted on 88,628 labeled links gained 0.00142 on 24 development wells and lost 0.00494 on 25 confirmation wells. | Keep original ordering. |
+| Center moderately thick strokes | 0.69584 versus 0.70291 on 24 development wells. | Keep the original polyline geometry. |
+| Select maximum-depth nonoverlapping branches | The best mode from 24 development wells gained 0.02524, then lost 0.01598 on 25 confirmation wells. | Retire this path-selection rule. |
+| Reflect the scan and concatenate the two views' identity features | +0.00010 on 21 wells and −0.00290 on the 24 confirmation wells. | Keep single-view inference. |
+| Add observed ink chromaticity to neural embeddings | The two added-color scales scored 0.70875 and 0.70817 against 0.70933 on 21 wells. | Keep the original distance. |
+
+The in-repository helper loads the pinned upstream graph by SHA-256, verifies the supplied model weights, and traces one scan at original resolution. Its four combinations of guard and window pruning reproduced all four metric components on 45 wells within `1e-8`. On one scan the foreground map, sparse coordinates and embeddings also matched the saved CPU arrays bit for bit. The notebook example uses the frozen entry settings by default. [Inference](../research/embedding_inference.py) · [Window model](../research/window_validity.json) · [Data and execution](data.md#reproduce-the-second-embedding-entry)
+
+## Second official Kaggle result
+
+Submission **59201185** scored **0.6818 public Curve-PQ**, up **+0.2364** from 0.4454. The team moved from **152 of 203** in the pre-upload snapshot to **89 of 206** in the post-score public snapshot. When inference was first launched the team had been 150th of 200. Other teams continued submitting during inference. [Official submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions) · [Public leaderboard](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/leaderboard)
+
+| Submission artifact | Verified value |
+| --- | --- |
+| Frozen model revision | `950d091febd6520afb06e0924054c97974a3376e` |
+| Test wells / nonempty predictions | 1000 / 1000 |
+| Archive bytes | 1,034,782,068 |
+| SHA-256 | `9cbf864d855482c207343bb53acdea41cda0f30533a82ae852a177fcd0b83ce1` |
+| Before snapshot | `rogii-2-wellbore-curve-tracing-publicleaderboard-2026-12-01T09:51:24.csv` |
+| After snapshot | `rogii-2-wellbore-curve-tracing-publicleaderboard-2026-12-01T10:55:11.csv` |
+
+The first inference attempt stopped before upload when a continuous part exceeded two million pixels. The successful run split such parts at existing vertices, preserved their curve ID and all drawn segments, and checkpointed each well. The archive passed validation for all 1,000 test IDs. The initial single-request transfer disconnected before Kaggle registered an entry. The transfer recovery used acknowledged byte ranges and checked the submission history before registration. The submitted predictions contain 303,924,756 vertices, a median of 12 curves per well, and a maximum of 232. The release includes a regression test for the original failure. [Embedding inference](../research/embedding_inference.py) · [Geometry tests](../tests/test_embedding_geometry.py)
+
+### Where the score is lost
+
+On the 32 evaluation wells, the per-window denominator is twice the number of matches plus missed and extra curves. A missed reference contributes one divided by the denominator to the score loss. An extra prediction contributes the same amount. The remaining loss is imperfect alignment of matched curves. These three losses and Curve-PQ add to one in each official window. We checked all 984 windows and verified both aggregate scores against the earlier paired run.
+
+| Pipeline | Curve-PQ | Loss from missed curves | Loss from extra curves | Loss on matched geometry |
+| --- | ---: | ---: | ---: | ---: |
+| First submission | 0.41917 | 0.19929 | 0.27610 | 0.10544 |
+| Second submission | 0.68359 | 0.16334 | 0.11108 | 0.04199 |
+
+Crowded traces accounted for much of the remaining missed-curve loss. In an exploratory split of these 32 wells, the half with more annotation points within eight pixels of a second true curve scored 0.58433, compared with 0.78285 for the other half. Their respective loss from missed references was 0.24802 and 0.07866. Each group's 16 wells carry equal weight. Annotation proximity is a retrospective diagnostic and is unavailable on test scans.
+
+### Further local comparisons
+
+A classifier trained on **4,162** curve-window observations across all raw graph candidates allowed locally strong sections of globally rejected curves to return. Its selected threshold was 0.35. Compared with the unmodified second entry, its gains were +0.01119 on 24 selection wells, +0.00955 on 25 confirmation wells, +0.01258 on the 21-well historical replay, and +0.00892 on the 24-well audit. Against section pruning limited to the ranked survivors, the respective deltas were +0.00218, −0.00126, +0.00268 and −0.00154. The larger candidate pool changed the match/false-positive tradeoff without yielding a consistent advantage over the restricted classifier.
+
+On the previously used 32-well cohort, the post-hoc combination of the depth-local graph, parallel-track guard and all-candidate window model scored **0.69391**. The frozen second model scored **0.68359**. The combination averaged 2.795 matched curves and 0.796 extra predictions per window, compared with 2.780 and 1.065 for the second entry. The corresponding depth-local graph with the restricted classifier scored 0.69236. These comparisons share the same wells as the original guard experiment.
+
+Widening the touching-component embedding distance from 1.2 to 1.6 gained 0.00366 on 25 confirmation wells (interval −0.00864 to +0.01498), 0.00258 on the 21-well historical replay and 0.01655 on the 24-well audit. Removing small-component absorption and enforcing two alternative distance caps all lost on selection. Adding a half-resolution view gained 0.02442 on 21 development wells and lost 0.00038 on 24 confirmation wells. Preserving pairwise distances in the cross-depth embedding loss gained 0.00405 on 21 and lost 0.00315 on 24. [Machine-readable comparisons](../research/history.json)
+
+### Follow the missed annotations
+
+Across 984 official windows, the second model missed 2,312 annotated curve appearances. Of these, 1,741 had a qualifying pair that lost the one-to-one assignment. For 174 others, retained predictions covered at least 80% of the sampled annotation, but no individual curve met the pair threshold. For 323, the raw foreground covered at least 80% while retained curves fell below that level. The remaining 74 had less than 80% coverage in both. Distances were measured at every eighth official annotation sample with the scorer's four-pixel tolerance. These are appearance counts, so a long curve can occur in several windows. Among the 21 wells with misses, the mean per-well fraction that had an eligible competing prediction was 42.4%. The appearance-weighted fraction was 75.3%. The contrast shows why this diagnosis must also be checked well by well.
+
+A frozen RGB follow-up looked for two sustained, distinct optical ridges next to a retained track, each with detector support. Selection added 8 curves across 21 wells and changed Curve-PQ by +0.00008 (95% interval -0.00006 to +0.00031). Confirmation added 6 curves across 24 wells and changed Curve-PQ by -0.00021 (95% interval -0.00061 to +0.00000).

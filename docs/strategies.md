@@ -1,6 +1,8 @@
 # Strategies and next experiments
 
-## What earns the production default
+The highest verified project entry is the ranked embedding model at **0.6818 public Curve-PQ**. Start with the [independent geometry audit](#decision-after-the-independent-32-well-audit) for the next experiment. The early sections below preserve the progression from the first U-Net.
+
+## First-submission model
 
 Use the organizer’s U-Net in evaluation mode, with checkpoint SHA-256 `16d157fefe61a5ef6b108a200667e88f448496fecb0032345d9ca9e09f4ee7d1`. Infer at native resolution with 512-pixel tiles and 32 pixels of context. Threshold the probability map at 0.15. Link the skeleton across the complete well, retain tracks with at least 175 skeleton pixels, then test each retained trace for an ink-color split. The split needs two color groups that stay horizontally separated over shared depths. A scan that changes color farther down a single trace can keep its original identity. [Prediction entry point](../research/submit_file.py) · [Split implementation](../research/ink_split.py)
 
@@ -60,3 +62,13 @@ The fixed candidate gained 0.27764 against the original decoder on the 24 former
 Keep the greedy graph for now. Joint endpoint assignment with a maximum-link-count objective reduced Curve-PQ by 0.00493 on 24 paired complete wells and added spurious traces. [Graph ablation](experiments.md#joint-assignment-of-endpoints-across-gaps) Kato et al. formulated chart tracing from segmentation maps as a minimum-cost-flow problem. The local experiment tested that constraint with the existing embedding costs. A longer-term detector experiment could vary synthetic curve styles and background artifacts, as explored by VeerNet. Judge both on whole-well Curve-PQ. [Kato et al., WACV 2022](https://openaccess.thecvf.com/content/WACV2022/html/Kato_Parsing_Line_Chart_Images_Using_Linear_Programming_WACV_2022_paper.html) · [Nasim et al., Journal of Imaging 2023](https://www.mdpi.com/2313-433X/9/7/136)
 
 Keep the embedding predictions as a single-model candidate. On 24 complete wells, adding eight apparently novel project traces recovered no matches. Choosing the project decoder on the two scans with very little colored ink also lowered Curve-PQ. [Curve recovery](experiments.md#recover-missing-curves-from-the-project-decoder) · [Ink-based routing](experiments.md#choose-a-decoder-from-the-scans-ink-color)
+
+## Decision after the independent 32-well audit
+
+Use the ranked embedding pipeline to reproduce entry two. The original baseline remains reproducible in the quick notebook profile. For a higher-scoring future entry, work on assigning disconnected fragments to the correct trace while rejecting off-curve geometry. In the annotation-assisted study, reassigning existing parts before filtering scored 0.83568 on 21 wells. The full-well ranked pipeline scored 0.70933 on those wells.
+
+The runnable research variant adds the parallel-track merge rule and learned section pruning. The locked 32-well comparison averaged +0.00892, with interval −0.00556 to +0.02271. Record whether a proposed change recovers true matches as well as reducing false curves. The 24 earlier evaluation wells and the locked 32 are exposed; 195 batch-12 wells remain unallocated. Preserve these for a materially different candidate. The regularized window model, fitted feature order and cutoff are versioned with the inference helper. [Experiments](experiments.md#paired-evidence-across-56-evaluation-wells) · [Cohort ledger](validation-cohorts.json) · [Weights](../research/window_validity.json)
+
+On the 32-well diagnostic, the second model lost 0.1633 Curve-PQ to missed traces, 0.1111 to extra traces and 0.0420 to imperfect geometry of matched traces. Use those numbers to judge the value of a new detector, association method or confidence rule. The all-candidate section model preserved more matches than the restricted classifier in the 32-well post-hoc comparison. A new independent check would be necessary before spending a submission on this combined model. [Score decomposition](experiments.md#where-the-score-is-lost) · [Candidate results](experiments.md#further-local-comparisons)
+
+For the next association experiment, sample pairs of distinct, closely spaced annotations and same-curve continuations from earlier training batches. Compare a learned decision to keep tracks separate against the submitted graph on crowded and uncrowded held-out wells. Count recovered matches and false splits separately. The strict hand-built optical ridge detector recovered no new matches on its 24-well confirmation.

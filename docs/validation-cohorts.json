@@ -7,8 +7,10 @@
     "exposed_union": 164,
     "unexposed_before_reservation": 251,
     "reserved_new_audit": 24,
-    "remaining_unallocated": 227,
-    "evaluated_union_after_reserved_audit": 188
+    "remaining_unallocated": 195,
+    "evaluated_union_after_reserved_audit": 188,
+    "locked_geometry_audit": 32,
+    "evaluated_union_after_geometry_audit": 220
   },
   "definitions": {
     "exposed_union": "Union of the historical project wells and all 100 public feature-file wells, including wells previously used for model fitting, selection, diagnosis or evaluation.",
@@ -25,7 +27,8 @@
     "project_window_holdout": "Also curve-recovery and ink-routing confirmation. Complete-well and three-window scores differ.",
     "external_replay": "Subset of project_decoder outside the public feature files. Used for embedding replay, horizon/validity checks, and development of the ink-routing hypothesis.",
     "budget_confirmation": "Remaining 27 public feature-file wells outside the classifier's fit, selection and previous holdout. All 27 have historical project scores.",
-    "reserved_new_audit": "Identifiers sampled before reviewing scans or scores, from the 251 outside both model-development histories. Keep these wells out of fitting and threshold selection."
+    "reserved_new_audit": "Identifiers sampled before reviewing scans or scores, from the 251 outside both model-development histories. Keep these wells out of fitting and threshold selection.",
+    "locked_geometry_audit": "Previously unexamined 32-well evaluation of the frozen merge guard and window classifier. Original submitted model was subsequently replayed on the same wells."
   },
   "reservation": {
     "seed": 20261201,
@@ -333,6 +336,60 @@
       "fae3ac07",
       "fb4dcedd",
       "f1e0f911"
+    ],
+    "locked_geometry_audit": [
+      "f6950810",
+      "fc70cbac",
+      "f55df48f",
+      "f1e2331f",
+      "f506afbe",
+      "fb251f74",
+      "fefdad51",
+      "f5fbcb05",
+      "fdb69aac",
+      "fbc4a4c9",
+      "fe209fdf",
+      "f2091ad8",
+      "ff9fb5fb",
+      "fce65417",
+      "fb4a3bd6",
+      "f3ca93f0",
+      "f8fc1732",
+      "ffa00be1",
+      "f4227278",
+      "f372c9fd",
+      "fc78d0f2",
+      "ff8cf893",
+      "f61b3fe8",
+      "f96d7192",
+      "fabefbc5",
+      "f772a1ff",
+      "fc94c9ca",
+      "f3a5869d",
+      "f9a358ef",
+      "fd2fc8b7",
+      "f4b6ba16",
+      "f9abd1d8"
     ]
+  },
+  "geometry_audit_protocol": {
+    "seed": 2026120122,
+    "excluded": 188,
+    "eligible": 227,
+    "remaining": 195,
+    "hashes": {
+      "v5": "0dcbe6734e4eaaeb3f32181b1092dc941f90c237339cf1d3d3078932148d1c9a",
+      "guard": "8b419ac1a2395f537e9dbf25a2f25c0900260076d7bef1d774d5d15661e1ccba",
+      "window_filter": "ac6d3982e80bff6d7e9da1a7dcc250fca37fbcb60f484d2bd742774ccdc2e10f",
+      "window_model": "847b055e2320d22eeeb2e20a041d6fd5a58dda327929f526b6f98efcb70ad208",
+      "clipping": "22aa78131c377c9c98d30a028b594a8cfdf6cad8293c5fae6e2efd5e3026721d",
+      "inference": "4f9660dca0f77e2843e8d8c15e5a97158c1cb2ca107ae2625cbd84aed13a892b"
+    },
+    "device": "mps",
+    "threshold": 0.4,
+    "primary": "Combined frozen parallel-track guard and local window classifier vs. frozen v5 on 32 previously unevaluated full wells. Primary outcome mean paired official Curve-PQ. Report 95% 20,000-resample whole-well interval and all four components.",
+    "secondary": "Compare each factor separately against its paired control. All results reported, with no threshold selection on these wells.",
+    "bootstrap_seed": 2026120123,
+    "status": "Completed. These wells are now exposed."
   }
 }

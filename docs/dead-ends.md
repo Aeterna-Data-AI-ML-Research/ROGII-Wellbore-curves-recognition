@@ -22,3 +22,13 @@ The comparison in each row uses the named control and the same wells. Most origi
 Two interpretation errors are especially costly. The 0.9681 identity diagnostic read the training masks and cannot be reported as an RGB-model score. The 0.3954 detector control and 0.5252 decoder control came from different complete-well samples. Use within-cohort paired differences when assessing either change. [Selected production strategy](strategies.md)
 
 Recalibrating the cutoff to 0.50 reduced matches on a separate holdout. Changing the graph foreground threshold, rescuing low-support curves and replacing Euclidean embedding distances also failed their selection or confirmation checks. The endpoint slope sign has a geometric justification, but its score change did not replicate outside the public feature pool. [Trials and decisions](experiments.md#additional-graph-and-classifier-experiments)
+
+## Follow-up diagnosis and negative trials
+
+The two neural refinements, learned edge ordering, thick-run centering, raw ink-color features, horizontal reflection, and maximum-depth branch selection failed to produce a repeatable whole-well gain. The latter gained 0.02524 on selection and lost 0.01598 on confirmation. Agreeing better on distant same-curve crops also brought distinct curves closer, so improvements in embedding loss alone did not select a new model. [Held-out scores and settings](experiments.md#models-and-alternatives-evaluated-on-the-mac)
+
+Depth-local reconstruction and window pruning merit further study. Their improvements varied by cohort. Keep them on the research branch of the modeling workflow and use the frozen ranked decoder when reproducing the second official entry. [Paired 32-well comparison](experiments.md#curve-identity-and-local-filtering)
+
+Adding a half-resolution view, restricting small-component absorption, and refining cross-depth identities with a distance-preservation loss did not earn promotion. Widening the touching-component threshold gave inconsistent effect sizes. The underlying final scorer and its per-window decomposition are the comparison criteria for future trials. [Last local comparisons](experiments.md#further-local-comparisons)
+
+The RGB ridge test added 6 physically supported curves on 24 confirmation wells. Its mean Curve-PQ change was -0.00021, with interval -0.00061 to +0.00000. The added ridges recovered no matches on confirmation. Retain the frozen model. [Missed-curve audit](experiments.md#follow-the-missed-annotations)

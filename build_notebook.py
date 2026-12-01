@@ -242,7 +242,7 @@ def main():
     **{budget['candidate'][0]:.5f}**. The paired gain was **{budget['delta'][0]:+.5f}**
     (95% well-bootstrap interval {budget['ci95'][0][0]:+.5f} to {budget['ci95'][0][1]:+.5f}).
     Six wells improved, and 21 tied. These are historical project wells drawn from the public
-    embedding feature files. A separate set of 24 previously unexamined wells is reserved.
+    embedding feature files. The subsequent 24-well audit used a separate draw from previously unexamined wells.
 
     ```python
     paths = filter_embedding_curves(raw_graph_curves, probability_uint8, metric,
@@ -250,7 +250,7 @@ def main():
     ```
 
     The cohort ledger below identifies reused wells, records each classifier split, and lists
-    the reserved audit wells. Use it to exclude previously exposed wells when drawing a new comparison.
+    the completed independent audit cohorts. Use it to exclude previously exposed wells when drawing a new comparison.
     """
 
     history = json.loads(Path("research/history.json").read_text())
@@ -274,11 +274,47 @@ def main():
     [Official Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions) · [Compared pipelines and uncertainty](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/experiments.md#outside-pool-comparison-of-pruning-and-gap-length)
     """
 
+    second = history.get("second_submission")
+    fresh = history["v7"]["first_fresh_24"]["means"]
+    locked = history["v7"]["locked_32"]
+    paired = locked["comparisons"]["guard_window-v5"]
+    official_summary = "The second leaderboard result is pending."
+    if second is not None:
+        official_summary = f"""Kaggle scored the ranked embedding pipeline at **{second['receipt']['public_score']}**,
+    a change of **{float(second['score_change']):+.4f}** from the first entry. The team's
+    rank went from **{second['before']['rank']} of {second['before']['teams']}** to
+    **{second['after']['rank']} of {second['after']['teams']}** in the recorded public snapshots."""
+    loss = history["v7"]["scoring_loss_32"]
+    pooled = history["v7"]["both_submitted_models"]["56"]
+    second_note = f"""
+    ## Second leaderboard entry and local research
+
+    {official_summary}
+
+    On 24 previously unused batch-12 wells, the first model scored **{fresh['project'][0]:.5f}** and
+    the second scored **{fresh['ranked'][0]:.5f}**. A later 32-well audit locked the sample and
+    candidate before looking at its scans. On those wells the second model scored
+    **{locked['means']['v5'][0]:.5f}**. Preventing persistent side-by-side tracks from merging and
+    pruning weak sections of individual curves scored **{locked['means']['guard_window'][0]:.5f}**.
+    The paired gain was **{paired['delta'][0]:+.5f}**, with a 95% well-bootstrap interval
+    **[{paired['ci'][0][0]:+.5f}, {paired['ci'][0][1]:+.5f}]**. The research variant has local
+    validation evidence only. Its threshold and weights were frozen before the 32-well comparison.
+
+    Across both disjoint local samples, the first model averaged **{pooled['first'][0]:.5f}** and
+    the ranked model **{pooled['second'][0]:.5f}** on 56 wells. The second won {pooled['wins']},
+    lost {pooled['losses']} and tied one. In the 32-well audit its residual loss came from
+    **{loss['second'][1]:.5f}** in missed curves, **{loss['second'][2]:.5f}** in extra curves and
+    **{loss['second'][3]:.5f}** in imperfect geometry among matched curves. The final diagnostic
+    cell computes these three terms from the official matches on any labeled scan.
+
+    [Leaderboard](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/leaderboard) · [Experiments and failure analysis](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/experiments.md)
+    """
+
     cells = [
         cell("overview", """
         # ROGII Curve Tracing · Curve-PQ benchmark
 
-        **Current prediction default.** Use the published U-Net at threshold 0.15 with a 175-pixel minimum trace and color-aware splitting. The complete-well audits below record the evidence for this choice.
+        **Submitted models.** Entry one used the organizer’s U-Net and color-aware splitting. Entry two used a ResNet-34 U-Net with pixel embeddings and ranked curve pruning. The quick profile reproduces the original benchmark. The final inference section runs either the ranked model or the local research variant on a complete RGB scan.
 
         **Questions.** How much does filtering short traces help? Do five additional training batches or splitting merged traces by ink color improve Curve-PQ on new, complete well logs?
 
@@ -297,11 +333,13 @@ def main():
         | 4 | 2026-11-30 | Added a fitted, optional validity filter for raw pixel-embedding graph predictions and a reproducible account of its well-level evaluation. |
         | 5 | 2026-12-01 | Confirmed ranked pruning under a coverage budget on 27 wells. Recorded split overlap and reserved 24 unexamined wells. |
         | 6 | 2026-12-01 | Recorded the official first score and independently replayed pruning policies and gap lengths on 21 complete scans. |
+        | 7 | 2026-12-01 | Added the second entry record, independent audits on 24 and 32 wells, and a complete-scan embedding inference example. |
 
         **Subsequent local research, 30 November 2026.** On 24 complete wells, filtering the public pixel-embedding model’s curves at mean support 0.80 raised Curve-PQ from 0.69585 to 0.69954. An unconditional 0.95 cutoff lost every match on three other wells. A follow-up retained 0.80 on scans where the stricter cutoff removed too much curve coverage. On 25 separate wells, this raised Curve-PQ from 0.63813 to 0.64825, with a paired 95% interval for the gain of +0.00005 to +0.02397. On 21 further complete scans outside the public author’s validation set, the coverage-filtered embedding model scored 0.64640 against 0.56856 for the project decoder. The paired gain was +0.07784 (95% interval +0.00117 to +0.15756). These studies ran on the Mac. The first Kaggle entry uses the version 3 project decoder.
 
         [Full research history, cohorts and reproduction steps](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/experiments.md#preserve-curve-coverage-when-filtering-confidence) · [First-submission record](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/README.md#first-leaderboard-entry)
         """),
+        cell("second-entry-and-local-research", second_note),
         cell("leaderboard-and-replay", leaderboard_note),
         cell("recorded-results", read_history()),
         cell("inputs-guide", """
@@ -436,6 +474,71 @@ def main():
         cell("ranked-pruning-guide", budget_note),
         cell("validation-cohorts", "# Batch 12 IDs and study roles. The reserved wells have no recorded results.\n"
              + "VALIDATION_COHORTS = " + pformat(ledger, sort_dicts=False, compact=True, width=100), "code"),
+        cell("complete-embedding-guide", """
+        ## Trace a complete scan with the second model
+
+        Download Simon Makumi's public notebook and its output `model.pt`. The loader verifies
+        the graph cell and checkpoint against the exact revisions used for validation. It reads
+        only the graph definitions. The RGB forward pass uses 1,024-pixel cores with 64 pixels of
+        context and a six-dimensional identity vector per foreground pixel. The graph links
+        gaps of up to 300 rows. Ranked pruning applies the fitted 0.40 curve threshold while
+        preserving at least 80% of the selected curves' occupied depth bands.
+
+        The experimental switch additionally checks for repeated side-by-side tracks and applies
+        a trained window classifier to 1,600-row sections. A removed section leaves an explicit
+        gap under the original curve ID. The official second entry used the default settings.
+
+        Set the three paths in the example cell to a public notebook source file, its checkpoint
+        and one TIFF. Set `RUN_EMBEDDING_SCAN = True` to execute it. The cell produces polylines
+        ready for the competition's `curves` column. For local use, install torchvision compatible
+        with the installed PyTorch and OpenCV; the project data guide lists the tested versions.
+
+        [Upstream notebook and weights](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065) · [Input setup](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/blob/main/docs/data.md)
+        """),
+        cell("embedding-graph-source", Path("research/embedding_graph.py").read_text(), "code"),
+        cell("depth-window-filter", Path("research/window_pruning.py").read_text().replace(
+            "from research.embedding_filter import embedding_curve_features", "# embedding_curve_features is defined above.") +
+             "\nWINDOW_VALIDITY_MODEL = " + pformat(json.loads(Path("research/window_validity.json").read_text())), "code"),
+        cell("embedding-network", "\n".join(line for line in Path("research/embedding_inference.py").read_text().splitlines()
+             if not line.startswith("from research.")), "code"),
+        cell("embedding-scan-example", """
+        RUN_EMBEDDING_SCAN = False
+        EXPERIMENTAL_GEOMETRY = False
+        GRAPH_NOTEBOOK = None
+        EMBEDDING_CHECKPOINT = None
+        WELL_SCAN = None
+
+        if RUN_EMBEDDING_SCAN:
+            if not all((GRAPH_NOTEBOOK, EMBEDDING_CHECKPOINT, WELL_SCAN)):
+                raise ValueError("Set GRAPH_NOTEBOOK, EMBEDDING_CHECKPOINT and WELL_SCAN first.")
+            device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
+            graph = load_embedding_graph(GRAPH_NOTEBOOK, parallel_guard=EXPERIMENTAL_GEOMETRY)
+            network = load_embedding_checkpoint(EMBEDDING_CHECKPOINT, device, EMBEDDING_VALIDITY_MODEL)
+            with Image.open(WELL_SCAN) as scan:
+                rgb = np.asarray(scan.convert("RGB"))
+            embedding_prediction = trace_embedding_scan(
+                network, rgb, device, graph, metric, EMBEDDING_VALIDITY_MODEL,
+                window_model=WINDOW_VALIDITY_MODEL if EXPERIMENTAL_GEOMETRY else None,
+            )
+            print(len(embedding_prediction), "curves")
+        """, "code"),
+        cell("window-loss-guide", """
+        ## Diagnose the remaining error on one labeled scan
+
+        A missed annotation and an extra prediction each cost one divided by the window's
+        denominator, `2 × matches + misses + extras`. Imperfect placement of matched curves
+        accounts for the remaining loss. The four reported values, including Curve-PQ, sum to
+        one. The breakdown uses the same visible geometry, matching tolerance and 1,600-row
+        windows as the official scorer. The optional example runs only when the TIFF above
+        has a training annotation.
+        """),
+        cell("window-loss-diagnostic", Path("research/score_components.py").read_text() + "\n" + dedent("""
+        if RUN_EMBEDDING_SCAN:
+            annotated = labelled_wells[labelled_wells["id"] == Path(WELL_SCAN).stem]
+            if len(annotated) == 1:
+                row = annotated.iloc[0]
+                print(curve_pq_breakdown(metric, row["curves"], embedding_prediction, row["zone"]))
+        """), "code"),
         cell("license", "## Apache 2.0 license\n\n```text\n" + Path("LICENSE").read_text().strip() + "\n```"),
     ]
     notebook = {

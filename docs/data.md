@@ -58,3 +58,16 @@ The [notebook](../notebooks/01_curve_pq_benchmark.ipynb) retains the first four 
 The filter consumes raw polylines from the public embedding graph and its foreground map for the same scan. Use the `prob` array from a published validation `.npz` file, or generate it with the author’s checkpoint. The probabilities are uint8 values on the native image grid. Inference uses the model’s shipped parameters, without labels or validation zones. The original submission and its `research.submit_file` entry point continue to use the version 3 U-Net pipeline. [Public notebook, checkpoint and validation files](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065) · [Filter and model files](strategies.md) · [Notebook example](../notebooks/01_curve_pq_benchmark.ipynb)
 
 The notebook includes the batch-12 cohort ledger and both learned pruning policies. Use the selected graph’s native-resolution uint8 foreground map. Pass `ranked_pruning=True` for the version 5 policy. [Usage and fitted parameters](../notebooks/01_curve_pq_benchmark.ipynb) · [Cohort IDs](validation-cohorts.json)
+
+## Reproduce the second embedding entry
+
+The notebook's complete-scan example uses the published model output and upstream source. On the local machine we used PyTorch 2.15.0, torchvision 0.29.2, and opencv-python-headless 4.11.0.86. Select a torchvision build compatible with your existing PyTorch installation. Retrieve the two upstream artifacts into ignored local directories.
+
+```bash
+python -m kaggle kernels pull mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999 -p references/embedding-source
+python -m kaggle kernels output mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999 -p references/embedding-weights --file-pattern '^model[.]pt$'
+```
+
+Set `GRAPH_NOTEBOOK`, `EMBEDDING_CHECKPOINT` and `WELL_SCAN` in the final example of the benchmark notebook, then enable `RUN_EMBEDDING_SCAN`. The notebook verifies the graph cell and checkpoint digest. Its default returns the ranked graph curves for the TIFF. To replay the 32-well experimental candidate, enable `EXPERIMENTAL_GEOMETRY`. Scoring requires the organizer's `metric.py` and the training annotations. Inference accepts an RGB scan alone. The manifest must retain all test IDs as strings, including leading zeros.
+
+The scorer limits each continuous part independently. The serializer introduces a gap at a shared existing vertex if a part would exceed two million pixels of arc length. It preserves every segment and the curve ID. [Pinned source and weights](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065) · [Benchmark notebook](../notebooks/01_curve_pq_benchmark.ipynb)

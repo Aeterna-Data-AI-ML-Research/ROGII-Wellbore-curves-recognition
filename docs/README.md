@@ -1,5 +1,7 @@
 # Project handoff
 
+**Submission 59201185 earned 0.6818 public Curve-PQ, rank 89 of 206 in the saved snapshot.** The second entry improved on the first by 0.2364. [Scored entries and archive](#second-leaderboard-entry) · [Where the score is lost](experiments.md#where-the-score-is-lost)
+
 The first leaderboard entry uses the published U-Net and the color-aware decoder at model commit `2f1e0569574df0291ffda99996c1836f76c52232`. For that model, the complete-well validation showed a paired gain of **+0.0288 Curve-PQ** on 24 complete wells. Its first official public score is **0.4454 Curve-PQ**. [Model commit](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/commit/2f1e0569574df0291ffda99996c1836f76c52232)
 
 | Guide | Where to start |
@@ -41,6 +43,14 @@ The leading candidate uses the published pixel-embedding checkpoint, 300-row gra
 
 The 600-row gap, joint endpoint assignment, adding extra project curves and switching decoders on lightly colored scans did not earn a change to the leading configuration. The study record includes matched, missed and spurious counts alongside paired intervals. [21-well comparison](experiments.md#outside-pool-comparison-of-pruning-and-gap-length) · [27-well confirmation](experiments.md#rank-curve-removals-within-a-depth-coverage-budget) · [Hosted comparison](experiments.md#predeclared-24-well-embedding-comparison) · [Dead ends](dead-ends.md)
 
-**Fresh validation completed.** The 24 reserved wells scored **0.44636** with the first-submission model and **0.72400** with ranked pruning. The candidate won 21 of 24 wells. The other 227 batch-12 wells remain unallocated. [Paired results and error counts](experiments.md#second-entry-and-previously-unused-validation-wells) · [Cohort ledger](validation-cohorts.json)
+**Fresh validation completed.** The 24 reserved wells scored **0.44636** with the first-submission model and **0.72400** with ranked pruning. The candidate won 21 of 24 wells. A later 32-well audit leaves 195 batch-12 wells unallocated. [Paired results and error counts](experiments.md#second-entry-and-previously-unused-validation-wells) · [Cohort ledger](validation-cohorts.json)
 
-Notebook releases 1–6 preserve the experiments, fitted parameters and official entry. The default quick profile checks execution. Use complete held-out wells to choose model changes. [Notebook](../notebooks/01_curve_pq_benchmark.ipynb) · [Machine-readable history](../research/history.json) · [Public Kaggle benchmark](https://www.kaggle.com/code/moranzavdi/rogii-curve-pq-validation-benchmark)
+Notebook releases 1–7 preserve the experiments, fitted parameters and official entry. The default quick profile checks execution. Use complete held-out wells to choose model changes. [Notebook](../notebooks/01_curve_pq_benchmark.ipynb) · [Machine-readable history](../research/history.json) · [Public Kaggle benchmark](https://www.kaggle.com/code/moranzavdi/rogii-curve-pq-validation-benchmark)
+
+### Continue the local research
+
+The same two submitted models scored 0.43082 and 0.70091 across 56 paired validation wells. On 32 previously unused wells, the experimental guard and window filter scored 0.69251 against 0.68359 for entry two. The interval for that gain includes zero. Study plans, signed per-well metrics and executable local scripts are under `runs/second-submission/` on the shared volume. Use the cohort ledger before sampling. [Evidence and trial outcomes](experiments.md#paired-evidence-across-56-evaluation-wells) · [Next experiments](strategies.md#decision-after-the-independent-32-well-audit) · [Failed approaches](dead-ends.md#follow-up-diagnosis-and-negative-trials)
+
+## Second leaderboard entry
+
+**Public Curve-PQ 0.6818, entry 59201185.** The first entry scored 0.4454. In the pre-upload and post-score snapshots, the public positions were 152/203 and 89/206. Reproduce this model with Simon Makumi's frozen checkpoint, 300-row links and ranked pruning. The optional research variant has local evidence only. [Receipts and archive](experiments.md#second-official-kaggle-result) · [Setup](data.md#reproduce-the-second-embedding-entry) · [Official leaderboard](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/leaderboard)
