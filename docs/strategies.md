@@ -72,3 +72,7 @@ The runnable research variant adds the parallel-track merge rule and learned sec
 On the 32-well diagnostic, the second model lost 0.1633 Curve-PQ to missed traces, 0.1111 to extra traces and 0.0420 to imperfect geometry of matched traces. Use those numbers to judge the value of a new detector, association method or confidence rule. The all-candidate section model preserved more matches than the restricted classifier in the 32-well post-hoc comparison. A new independent check would be necessary before spending a submission on this combined model. [Score decomposition](experiments.md#where-the-score-is-lost) · [Candidate results](experiments.md#further-local-comparisons)
 
 For the next association experiment, sample pairs of distinct, closely spaced annotations and same-curve continuations from earlier training batches. Compare a learned decision to keep tracks separate against the submitted graph on crowded and uncrowded held-out wells. Count recovered matches and false splits separately. The strict hand-built optical ridge detector recovered no new matches on its 24-well confirmation.
+
+## Fresh depth-local decoder audit
+
+Advance this frozen candidate to a scored comparison. Keep the paired control and record the delivered archive and public receipt. The 16 audit IDs are now exposed. The original pool has 179 unused wells remaining. [Full paired results and estimate](decoder-research-report.md)

@@ -32,3 +32,7 @@ Depth-local reconstruction and window pruning merit further study. Their improve
 Adding a half-resolution view, restricting small-component absorption, and refining cross-depth identities with a distance-preservation loss did not earn promotion. Widening the touching-component threshold gave inconsistent effect sizes. The underlying final scorer and its per-window decomposition are the comparison criteria for future trials. [Last local comparisons](experiments.md#further-local-comparisons)
 
 The RGB ridge test added 6 physically supported curves on 24 confirmation wells. Its mean Curve-PQ change was -0.00021, with interval -0.00061 to +0.00000. The added ridges recovered no matches on confirmation. Retain the frozen model. [Missed-curve audit](experiments.md#follow-the-missed-annotations)
+
+## Routing section pruning by scan dimensions and compression
+
+The ridge model enabled pruning on every evaluation well across three comparisons. It gained zero over the fixed policy. Perfect hindsight could add at most 0.00570 on the 32-well replay. [Design and measured ceiling](decoder-research-report.md)

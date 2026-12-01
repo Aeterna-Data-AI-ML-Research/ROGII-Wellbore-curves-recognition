@@ -54,3 +54,7 @@ The same two submitted models scored 0.43082 and 0.70091 across 56 paired valida
 ## Second leaderboard entry
 
 **Public Curve-PQ 0.6818, entry 59201185.** The first entry scored 0.4454. In the pre-upload and post-score snapshots, the public positions were 152/203 and 89/206. Reproduce this model with Simon Makumi's frozen checkpoint, 300-row links and ranked pruning. The optional research variant has local evidence only. [Receipts and archive](experiments.md#second-official-kaggle-result) · [Setup](data.md#reproduce-the-second-embedding-entry) · [Official leaderboard](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/leaderboard)
+
+## Follow-up decoder audit
+
+A prospective 16-well comparison and a 77-well pruning-policy replay are documented in the [research report](decoder-research-report.md).
