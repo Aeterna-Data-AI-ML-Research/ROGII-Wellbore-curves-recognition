@@ -3,7 +3,7 @@
 <!-- top-five-study -->
 ## December 1 full-well experiments
 
-The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The study includes instance tracing, fragment grouping, hard-example adaptation, curve pruning and sensitivity to the public test mix. [Methods, cohort sizes and results](top-five-research.md)
+The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. The study includes instance tracing, fragment grouping, hard-example adaptation, curve pruning and sensitivity to the public test mix. [Methods, cohort sizes and results](top-five-research.md)
 <!-- end top-five-study -->
 
 The first two releases held the organizer’s U-Net fixed and changed how its output became curves. The third release also trained a detector and audited detector and decoder changes on complete wells. The published threshold of 0.15 is the control. All scores use the organizer’s Curve-PQ implementation.

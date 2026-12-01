@@ -46,6 +46,9 @@ Each row compares methods on the same wells. Intervals resample whole wells. A c
 | Optical scale 0.75, screen | 12 | 0.72621 | 0.70038 | -0.02584 | -0.07105 to +0.00494 | Same weights and graph at a different image scale |
 | 440-well foreground model, screen | 12 | 0.69780 | 0.68827 | -0.00952 | -0.02591 to +0.00565 | Fixed checkpoint embeddings with a trained foreground correction |
 | Learned curve-level additions | 24 | 0.77253 | 0.77802 | +0.00550 | +0.00057 to +0.01156 | Add complementary segments from the second tracer |
+| 440-well direct instance tracer, screen | 12 | 0.73285 | 0.75516 | +0.02231 | -0.01035 to +0.05813 | Whole-scan comparison with nonlinear pruning |
+| 440-well direct instance tracer, confirmation | 20 | 0.67538 | 0.68588 | +0.01050 | -0.01860 to +0.03870 | Held separately from the screen |
+| 440-well direct instance tracer, prospective audit | 32 | 0.70364 | 0.72178 | +0.01814 | -0.01353 to +0.05003 | Previously unused wells against nonlinear pruning |
 
 ## Transfer across training batches
 
@@ -97,3 +100,9 @@ Pooling the disjoint 16- and 40-well prospective comparisons gives 0.7314 for de
 ## Independent ensemble comparison
 
 Two frozen policies qualified on the 24 historical wells. The second prospective audit reserved 32 other wells, distinct from the 40 used to evaluate nonlinear pruning. Both policies are compared with that stronger tree pipeline. The decision requires a gain of at least 0.003, a positive leave-one-out minimum and a positive lower bound on its 97.5% marginal interval, adjusted for the two comparisons.
+
+A historical replay found a confidence-map variable overwritten between windows in the combined inference wrapper. The wrapper was corrected before any of the 32 audit wells finished. Both policies then reproduced all three historical replay controls to 1e-8. The two fitted models and candidate-selection rule were frozen throughout.
+
+- Fusion averaged 0.74930 versus 0.74688. The paired change was +0.00242 with adjusted interval -0.00535 to +0.00922, 11 wins and 6 losses.
+
+- Route averaged 0.75287 versus 0.74688. The paired change was +0.00599 with adjusted interval -0.01128 to +0.02338, 14 wins and 16 losses.
