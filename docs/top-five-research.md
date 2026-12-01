@@ -138,3 +138,12 @@ Using the new public score of 0.7369 as the anchor, the paired 40-well estimate 
 Kaggle scored the nonlinear pruning entry 59219448 at **0.7404**, a change of +0.0035 versus the depth-local entry.
 
 The follow-up leaderboard export placed Moran Zavdi at **75 of 212** with 0.7404. Fifth scored 0.8920. The export file was `rogii-2-wellbore-curve-tracing-publicleaderboard-2026-12-01T19:55:26.csv`.
+
+## Final official scores
+
+| Model | Submission ID | Public Curve-PQ | Gain over 0.6818 |
+| --- | ---: | ---: | ---: |
+| Depth-local | 59218588 | 0.7369 | +0.0551 |
+| Nonlinear pruning | 59219448 | 0.7404 | +0.0586 |
+
+The final snapshot ranked the team **75 of 212** with 0.7404. Fifth scored 0.8920, a gap of 0.1516.

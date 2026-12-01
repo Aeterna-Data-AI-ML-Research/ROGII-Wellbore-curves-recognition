@@ -3,7 +3,7 @@
 <!-- top-five-study -->
 ## December 1 competition update
 
-The 6,400-row decoder earned 0.7369 public Curve-PQ (submission 59218588). The nonlinear pruning entry earned 0.7404. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. The 11:18 UTC snapshot put fifth at 0.8920. [Detailed research report](top-five-research.md)
+The best official entry scored 0.7404, rank 75 of 212. Fifth scored 0.8920. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. The 11:18 UTC snapshot put fifth at 0.8920. [Detailed research report](top-five-research.md)
 <!-- end top-five-study -->
 
 **Submission 59201185 earned 0.6818 public Curve-PQ, rank 89 of 206 in the saved snapshot.** The second entry improved on the first by 0.2364. [Scored entries and archive](#second-leaderboard-entry) · [Where the score is lost](experiments.md#where-the-score-is-lost)
