@@ -39,6 +39,13 @@ Each row compares methods on the same wells. Intervals resample whole wells. A c
 | Nonlinear depth pruning, development | 21 | 0.76797 | 0.77192 | +0.00395 | +0.00107 to +0.00728 | Selected a cutoff of 0.35 |
 | Nonlinear depth pruning, confirmation | 32 | 0.69391 | 0.69693 | +0.00302 | -0.00077 to +0.00688 | Compared with the frozen submission candidate |
 | Direct row coordinates on long strips | 16 wells, 64 strips | 0.80506 | 0.39084 | -0.41421 | -0.55878 to -0.26723 | Compare with slab predictions clipped to the same regions |
+| Full-window fragment grouping, screen | 12 | 0.73961 | 0.74169 | +0.00209 | -0.03395 to +0.04115 | Whole-well comparison |
+| Full-window fragment grouping, confirmation | 20 | 0.66649 | 0.66300 | -0.00349 | -0.02422 to +0.01604 | Separate wells from the screen |
+| Two-model window selection | 24 | 0.77253 | 0.78455 | +0.01203 | -0.01015 to +0.03375 | Compared with the fixed slab decoder |
+| Frozen candidate, prospective audit | 40 | 0.73839 | 0.74200 | +0.00362 | +0.00083 to +0.00643 | Primary new-well comparison |
+| Optical scale 0.75, screen | 12 | 0.72621 | 0.70038 | -0.02584 | -0.07105 to +0.00494 | Same weights and graph at a different image scale |
+| 440-well foreground model, screen | 12 | 0.69780 | 0.68827 | -0.00952 | -0.02591 to +0.00565 | Fixed checkpoint embeddings with a trained foreground correction |
+| Learned curve-level additions | 24 | 0.77253 | 0.77802 | +0.00550 | +0.00057 to +0.01156 | Add complementary segments from the second tracer |
 
 ## Transfer across training batches
 
@@ -62,8 +69,31 @@ The slab candidate scored 0.73846 against 0.70413 on 15 full wells, three each f
 - **Nonlinear pruning.** A seven-leaf histogram boosting model blended equally with the existing logistic probabilities. Training used 4,162 labeled window candidates from 24 wells, with equal weight per well. A portable tree export reproduced the training-library probabilities on 4,290 rows including missing-value probes.
 - **Row coordinates.** An annotation-only diagnostic on 32 wells collapsed each true curve to one lateral position per depth bin. Four-row bins scored 0.94759, eight-row bins 0.86362 and sixteen-row bins 0.61010. This measures information lost by the representation before any prediction error. The learned row model used 1,024-row strips and predicted lateral location and visibility from RGB-derived features.
 - **Nonlocal fragment grouping.** Short pieces of detector ink served as tokens. A supervised query estimated which pieces across a full 1,600-row window belong to the same observed seed. Different queries produced trace proposals that were deduplicated and joined across adjacent windows.
+- **Broader detector training.** A fixed sample of 40 wells from each of 11 batches supplies 5,280 crops, including 1,760 sampled uniformly in annotated rectangles. A separate convolutional head uses color and two decoder scales to correct foreground log odds by at most two, while preserving pretrained embeddings. The comparison uses complete wells and a fixed 12/20 split.
 - **Model combination.** A separate selector learns the local score difference from agreement, depth coverage, counts and image confidence of the two tracers. Its inference inputs use only model outputs and the scan.
 
 ## Reproduction and exposure
 
 Local artifacts are under the project's ignored `runs/top-five-research/work/top5/` directory. Each study records its cohort, per-well scores and fitted weights or parameter file. Training scans stay under `data/`. The official test-status check is hourly. Score estimates, label-assisted geometry diagnostics and competition receipts are recorded separately. [Cohort ledger](validation-cohorts.json) · [Strategies](strategies.md) · [Dead ends](dead-ends.md)
+
+## Prospective audit on 40 wells
+
+The previously scored decoder averaged 0.68186, the depth-local decoder 0.73839, and nonlinear pruning 0.74200. The pruning change against the depth-local decoder was +0.00362 (22 wins, 9 losses). Dropping any one well gave gains from +0.00292 to +0.00428. Against the 0.6818 entry, the depth-local decoder changed by +0.05652 and the nonlinear blend by +0.06014. Applying those paired differences to the scored entry gives preliminary public estimates of 0.7383 and 0.7419.
+
+## How much the proposal pool can recover
+
+On 24 wells, a label-informed choice of whole decoder per scoring window attained 0.81080. Within each annotated window, using true labels to retain the best individual curves from the slab decoder attained 0.81025. Pooling both sets of candidates and making the same label-informed selection attained 0.86522. The added proposal headroom was +0.05497 (paired interval +0.03184 to +0.08072). This diagnostic uses the answers and cannot be submitted.
+
+The nonlinear-pruning version passed its promotion criteria. Its notebook reproduced all three stored replay scores before launch. [Private nonlinear-pruning run](https://www.kaggle.com/code/moranzavdi/rogii-nonlinear-section-pruning)
+
+## Prospective estimate adjusted for the test mix
+
+Applying the 1,000 test scans' curve-count proportions to the 40-well comparison gave anchored estimates of 0.7471 for depth-local and 0.7510 for nonlinear pruning. The weighted old model differed from its known public score by -0.0212. The within-stratum bootstrap interval for the tree model's gain over the scored entry was +0.0296 to +0.1137. This adjusts only for the measured distribution of predicted curve counts.
+
+## Forecast across both prospective cohorts
+
+Pooling the disjoint 16- and 40-well prospective comparisons gives 0.7314 for depth-local, anchored to the prior public score. It improved 48 of 56 wells. Removing the single largest gain still leaves +0.0423 on the other 55. Adding the independently frozen pruning difference measured on the 40 gives **0.7350 for nonlinear pruning**, equivalent to rank 74 in the original snapshot. The stratified paired-bootstrap range is 0.7073 to 0.7673. It quantifies sampling within these cohorts and excludes test-distribution shift and movement on the leaderboard.
+
+## Independent ensemble comparison
+
+Two frozen policies qualified on the 24 historical wells. The second prospective audit reserved 32 other wells, distinct from the 40 used to evaluate nonlinear pruning. Both policies are compared with that stronger tree pipeline. The decision requires a gain of at least 0.003, a positive leave-one-out minimum and a positive lower bound on its 97.5% marginal interval, adjusted for the two comparisons.

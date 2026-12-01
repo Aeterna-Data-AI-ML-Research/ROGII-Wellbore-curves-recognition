@@ -7,11 +7,12 @@
     "exposed_union": 164,
     "unexposed_before_reservation": 251,
     "reserved_new_audit": 24,
-    "remaining_unallocated": 139,
+    "remaining_unallocated": 107,
     "evaluated_union_after_reserved_audit": 188,
     "locked_geometry_audit": 32,
     "evaluated_union_after_geometry_audit": 220,
-    "evaluated_union_after_slab_audit": 236
+    "evaluated_union_after_slab_audit": 236,
+    "evaluated_union_after_top_five_audit": 276
   },
   "definitions": {
     "exposed_union": "Union of the historical project wells and all 100 public feature-file wells, including wells previously used for model fitting, selection, diagnosis or evaluation.",
@@ -31,7 +32,8 @@
     "reserved_new_audit": "Identifiers sampled before reviewing scans or scores, from the 251 outside both model-development histories. Keep these wells out of fitting and threshold selection.",
     "locked_geometry_audit": "Previously unexamined 32-well evaluation of the frozen merge guard and window classifier. Original submitted model was subsequently replayed on the same wells.",
     "prospective_slab16": "Frozen depth-local graph, merge guard and all-candidate window model against entry two. Evaluated, now exposed.",
-    "top_five_prospective": "Forty batch-12 wells reserved by seed 84591 before selection. Frozen nonlinear pruning versus the logistic slab decoder and the second scored pipeline."
+    "top_five_prospective": "Forty batch-12 wells reserved by seed 84591 before selection. Frozen nonlinear pruning versus the logistic slab decoder and the second scored pipeline.",
+    "combination_prospective": "Separate 32-well comparison of two frozen ensemble policies versus nonlinear pruning. The predeclared comparison corrects the intervals for both candidates."
   },
   "reservation": {
     "seed": 20261201,
@@ -433,6 +435,40 @@
       "ff7acec2",
       "f3af4b69",
       "f3b7747f"
+    ],
+    "combination_prospective": [
+      "f36cd50e",
+      "f350d271",
+      "f3e2aa25",
+      "fb6514a9",
+      "ff253a33",
+      "f86f7b26",
+      "f0ea226b",
+      "fb4c2baf",
+      "f26782ab",
+      "f82f37e6",
+      "fab67445",
+      "f89f216c",
+      "fdc49cf8",
+      "fbe703ef",
+      "f9e8a91c",
+      "f4c98b24",
+      "f2bb069d",
+      "fd0d9456",
+      "f65da9c3",
+      "f7b5bf9a",
+      "f70f482a",
+      "f75250f7",
+      "ffac1b5b",
+      "f17006da",
+      "f874eab7",
+      "f878882d",
+      "f42bd889",
+      "f13b90d0",
+      "fb0e053f",
+      "f1e5ec36",
+      "fe65a845",
+      "f216bb3c"
     ]
   },
   "geometry_audit_protocol": {
