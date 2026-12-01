@@ -49,6 +49,7 @@ Each row compares methods on the same wells. Intervals resample whole wells. A c
 | 440-well direct instance tracer, screen | 12 | 0.73285 | 0.75516 | +0.02231 | -0.01035 to +0.05813 | Whole-scan comparison with nonlinear pruning |
 | 440-well direct instance tracer, confirmation | 20 | 0.67538 | 0.68588 | +0.01050 | -0.01860 to +0.03870 | Held separately from the screen |
 | 440-well direct instance tracer, prospective audit | 32 | 0.70364 | 0.72178 | +0.01814 | -0.01353 to +0.05003 | Previously unused wells against nonlinear pruning |
+| Frozen broad instance tracer, final replication | 40 | 0.74650 | 0.72333 | -0.02317 | -0.05815 to +0.00881 | Separate replication after a positive but imprecise 32-well audit |
 
 ## Transfer across training batches
 
@@ -106,3 +107,11 @@ A historical replay found a confidence-map variable overwritten between windows 
 - Fusion averaged 0.74930 versus 0.74688. The paired change was +0.00242 with adjusted interval -0.00535 to +0.00922, 11 wins and 6 losses.
 
 - Route averaged 0.75287 versus 0.74688. The paired change was +0.00599 with adjusted interval -0.01128 to +0.02338, 14 wins and 16 losses.
+
+## Broad instance tracer replication
+
+The first prospective audit gained +0.01814 on 32 wells and its interval crossed zero. That result motivated one more fixed-model replication on 40 independent wells, which gained -0.02317. Across both cohorts the gain versus nonlinear pruning was -0.00481 (-0.02875 to +0.01805, 35 wins, 35 losses). The pooled interval describes these samples and the decision to extend followed the first result. Thirty-five batch-12 wells remain unallocated.
+
+## Fourth-entry score estimate across 144 distinct wells
+
+The exact frozen tree pipeline was scored on four disjoint cohorts of 40, 32, 32 and 40 wells. Their unweighted per-well mean was **0.7358**, with a stratified well-bootstrap interval of 0.6975 to 0.7729 for the batch-12 mean. This provides an absolute-score cross-check on the 0.7350 anchored forecast. Neither interval models public/private test shifts.
