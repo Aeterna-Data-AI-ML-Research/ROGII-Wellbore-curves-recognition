@@ -1,5 +1,11 @@
 # Strategies and next experiments
 
+<!-- top-five-study -->
+## December 1 model decisions
+
+The 6,400-row decoder has launched on Kaggle. A 40-well prospective comparison was reserved for the frozen nonlinear pruning model. The missed-curve and spurious-curve components account for 0.27442 points of error in the 32-well audit. Use paired complete scans when evaluating changes to curve identity. [Comparisons and score estimates](top-five-research.md)
+<!-- end top-five-study -->
+
 The highest verified project entry is the ranked embedding model at **0.6818 public Curve-PQ**. Start with the [independent geometry audit](#decision-after-the-independent-32-well-audit) for the next experiment. The early sections below preserve the progression from the first U-Net.
 
 ## First-submission model

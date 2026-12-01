@@ -1,5 +1,11 @@
 # Curve-PQ experiments
 
+<!-- top-five-study -->
+## December 1 full-well experiments
+
+A 40-well prospective comparison was reserved for the frozen nonlinear pruning model. The study includes instance tracing, fragment grouping, hard-example adaptation, curve pruning and sensitivity to the public test mix. [Methods, cohort sizes and results](top-five-research.md)
+<!-- end top-five-study -->
+
 The first two releases held the organizer’s U-Net fixed and changed how its output became curves. The third release also trained a detector and audited detector and decoder changes on complete wells. The published threshold of 0.15 is the control. All scores use the organizer’s Curve-PQ implementation.
 
 ## Original sampled-window validation

@@ -1,5 +1,11 @@
 # Dead ends and conditions for revisiting them
 
+<!-- top-five-study -->
+## December 1 confirmation failures
+
+Standalone query masks gained 0.02212 on eight wells and lost 0.01963 on the next eight. Detector adaptation gained 0.01069 on its screen and lost 0.04126 on confirmation. The merge veto gained no matches. Reducing graph context to 1,600 rows gained only 0.000025 on confirmation. Direct row prediction on clipped strips lost 0.41421 against the slab control. [Experiment results](top-five-research.md)
+<!-- end top-five-study -->
+
 The comparison in each row uses the named control and the same wells. Most original decoder experiments used 12 development wells and three depth windows per well. The detector audit below used a separate set of 24 complete wells. [Recorded scores](../research/history.json) · [Experiment protocols and commands](experiments.md)
 
 | Experiment | Observed result | What another agent should change before retrying |

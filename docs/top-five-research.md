@@ -1,0 +1,69 @@
+# Top-five leaderboard research
+
+## Leaderboard target
+
+The Kaggle export at 11:18 UTC on 1 December 2026 put the configured team, Moran Zavdi, at **89 of 206 with 0.6818 Curve-PQ**. Fifth place scored **0.8920**, twentieth scored **0.8634** and fiftieth scored **0.8003**. Reaching fifth from 0.6818 requires gaining 0.2102, about 66% of the remaining distance to a perfect score. At the same snapshot, 0.7139 would rank 81st. The private 70% of the test set determines the final standings. [Official leaderboard](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/leaderboard) · [Competition rules and metric](competition.md)
+
+On 32 historical full wells, the ranked pipeline averaged 0.68359. The worst eight wells contributed 54.6% of its total error. Raising all eight to a perfect score would still leave that cohort at 0.85642. Its additive error decomposition attributed 0.16334 to missed curves, 0.11108 to spurious curves, and 0.04199 to imperfect matched geometry. These observations motivated tests on both curve recovery and false detections. [Error analysis](experiments.md#where-the-score-is-lost)
+
+## Kaggle entry and estimates
+
+The private depth-local notebook uses the public ResNet34 pixel-embedding checkpoint, a 6,400-row graph, a parallel-track merge guard, and a section classifier operating on all graph candidates. The standalone worker reproduced three stored full-well comparisons to 1e-8 before launch. The publication and scoring records are separate from the validation table below. [Private inference run](https://www.kaggle.com/code/moranzavdi/rogii-depth-local-curves) · [Scored submissions](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
+
+The depth-local inference run has been launched. A public score will appear only after Kaggle scores its prediction archive.
+
+Before submission, adding the paired gain from 16 new wells to 0.6818 gave 0.7139. One well contributed 84% of that gain. An independent sensitivity analysis used the submitted decoder's curve counts to poststratify a previously evaluated 32-well sample to the mix of all 1,000 unlabeled test predictions. That method gave **0.6909**. Its sample-only interval for the mean gain was +0.00029 to +0.01915. The same weighting estimated the already scored decoder at 0.68851, versus its actual 0.6818. Neither calculation captures the full uncertainty in public or private scoring. [Prospective 16-well audit](decoder-research-report.md)
+
+| Curves predicted by entry two | Test wells | Historical validation wells | Slab change vs entry two |
+| --- | ---: | ---: | ---: |
+| 1–4 | 254 | 9 | -0.00008 |
+| 5–12 | 264 | 7 | -0.00785 |
+| 13–38 | 237 | 11 | +0.02560 |
+| 39 or more | 245 | 5 | +0.02085 |
+
+## Paired experiments
+
+Each row compares methods on the same wells. Intervals resample whole wells. A crop or strip row measures performance inside annotation-centered regions. Full-well rows run the competition scorer over complete scans. The experiments reuse historical cohorts, so their apparent gains are correlated. Only a reserved prospective cohort tests a frozen new candidate on previously unused wells.
+
+| Experiment | Evaluation units | Control PQ | Candidate PQ | Change | 95% paired interval | Interpretation |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| Fragment edge ranking and rejection | 24 | 0.70291 | 0.70270 | -0.00021 | -0.00578 to +0.00636 | Stopped after development |
+| Shorter graph context, development | 16 | 0.77120 | 0.77222 | +0.00102 | -0.00335 to +0.00707 | Advanced to confirmation |
+| Shorter graph context, confirmation | 16 | 0.61662 | 0.61665 | +0.00002 | -0.00239 to +0.00272 | Keep 6,400 rows |
+| Detector adaptation, screen | 16 | 0.72786 | 0.73855 | +0.01069 | -0.00709 to +0.02644 | Advanced to confirmation |
+| Detector adaptation, confirmation | 16 | 0.63932 | 0.59807 | -0.04126 | -0.09725 to +0.00072 | Independent half of the historical 32-well cohort |
+| Query masks on 256-pixel crops | 16 wells, 64 crops | 0.76777 | 0.79000 | +0.02222 | -0.02778 to +0.07439 | Crop diagnostic |
+| Query mask disagreement veto | 16 | 0.65429 | 0.65326 | -0.00103 | -0.00205 to -0.00011 | Reject |
+| Standalone query masks, full-well screen | 8 | 0.57505 | 0.59717 | +0.02212 | -0.04400 to +0.08991 | Advanced to confirmation |
+| Standalone query masks, confirmation | 8 | 0.73353 | 0.71390 | -0.01963 | -0.04613 to +0.01219 | Separate wells from the screen |
+| Nonlinear depth pruning, development | 21 | 0.76797 | 0.77192 | +0.00395 | +0.00107 to +0.00728 | Selected a cutoff of 0.35 |
+| Nonlinear depth pruning, confirmation | 32 | 0.69391 | 0.69693 | +0.00302 | -0.00077 to +0.00688 | Compared with the frozen submission candidate |
+| Direct row coordinates on long strips | 16 wells, 64 strips | 0.80506 | 0.39084 | -0.41421 | -0.55878 to -0.26723 | Compare with slab predictions clipped to the same regions |
+
+## Transfer across training batches
+
+The slab candidate scored 0.73846 against 0.70413 on 15 full wells, three each from batches 2, 4, 6, 8 and 10. The paired gain was +0.03434, with a five-batch stratified interval of -0.00258 to +0.08683. Reconstruction of the upstream notebook's seeded sampling identified 7/15 in its 2,200-well training sample. These wells test sensitivity to batch composition and cannot serve as an independent generalization estimate.
+
+- b02 changed by +0.00489.
+
+- b04 changed by +0.10973.
+
+- b06 changed by +0.01004.
+
+- b08 changed by +0.03332.
+
+- b10 changed by +0.01370.
+
+## What the new models test
+
+- **Fragment affinity.** A regularized classifier used native embedding distances, endpoint geometry, widths and overlap, fitted on 112,047 labeled pairs from 24 wells. The selected policy recovered 0.038 more matches per window but added 0.067 more spurious curves.
+- **Detector adaptation.** Forty wells across five earlier batches supplied 480 crops. The last two decoder blocks and output head learned from difficult foreground and background pixels, with an instance loss and distillation to the original checkpoint. The deployed experiment used halfway weight interpolation.
+- **Instance masks.** A 12-query attention head learned separate masks from 1,056 crops on 88 wells across all 11 development batches. One integration vetoed high-confidence disagreements in the original graph. It rejected 1,190 of 3,140,793 candidate edges and recovered no additional matches. Another stitched independent masks between neighboring image tiles and was scored as a standalone tracer.
+- **Nonlinear pruning.** A seven-leaf histogram boosting model blended equally with the existing logistic probabilities. Training used 4,162 labeled window candidates from 24 wells, with equal weight per well. A portable tree export reproduced the training-library probabilities on 4,290 rows including missing-value probes.
+- **Row coordinates.** An annotation-only diagnostic on 32 wells collapsed each true curve to one lateral position per depth bin. Four-row bins scored 0.94759, eight-row bins 0.86362 and sixteen-row bins 0.61010. This measures information lost by the representation before any prediction error. The learned row model used 1,024-row strips and predicted lateral location and visibility from RGB-derived features.
+- **Nonlocal fragment grouping.** Short pieces of detector ink served as tokens. A supervised query estimated which pieces across a full 1,600-row window belong to the same observed seed. Different queries produced trace proposals that were deduplicated and joined across adjacent windows.
+- **Model combination.** A separate selector learns the local score difference from agreement, depth coverage, counts and image confidence of the two tracers. Its inference inputs use only model outputs and the scan.
+
+## Reproduction and exposure
+
+Local artifacts are under the project's ignored `runs/top-five-research/work/top5/` directory. Each study records its cohort, per-well scores and fitted weights or parameter file. Training scans stay under `data/`. The official test-status check is hourly. Score estimates, label-assisted geometry diagnostics and competition receipts are recorded separately. [Cohort ledger](validation-cohorts.json) · [Strategies](strategies.md) · [Dead ends](dead-ends.md)

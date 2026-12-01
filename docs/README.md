@@ -1,5 +1,11 @@
 # Project handoff
 
+<!-- top-five-study -->
+## December 1 competition update
+
+The 6,400-row decoder has launched on Kaggle. A 40-well prospective comparison was reserved for the frozen nonlinear pruning model. The 11:18 UTC snapshot put fifth at 0.8920. [Detailed research report](top-five-research.md)
+<!-- end top-five-study -->
+
 **Submission 59201185 earned 0.6818 public Curve-PQ, rank 89 of 206 in the saved snapshot.** The second entry improved on the first by 0.2364. [Scored entries and archive](#second-leaderboard-entry) · [Where the score is lost](experiments.md#where-the-score-is-lost)
 
 The first leaderboard entry uses the published U-Net and the color-aware decoder at model commit `2f1e0569574df0291ffda99996c1836f76c52232`. For that model, the complete-well validation showed a paired gain of **+0.0288 Curve-PQ** on 24 complete wells. Its first official public score is **0.4454 Curve-PQ**. [Model commit](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/commit/2f1e0569574df0291ffda99996c1836f76c52232)
