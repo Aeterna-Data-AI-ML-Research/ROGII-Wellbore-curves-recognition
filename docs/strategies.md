@@ -3,7 +3,7 @@
 <!-- top-five-study -->
 ## December 1 model decisions
 
-The 6,400-row decoder has launched on Kaggle. The nonlinear pruning version also qualified for Kaggle inference. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. The missed-curve and spurious-curve components account for 0.27442 points of error in the 32-well audit. Use paired complete scans when evaluating changes to curve identity. [Comparisons and score estimates](top-five-research.md)
+The 6,400-row decoder earned 0.7369 public Curve-PQ (submission 59218588). The nonlinear pruning entry earned 0.7404. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. The missed-curve and spurious-curve components account for 0.27442 points of error in the 32-well audit. Use paired complete scans when evaluating changes to curve identity. [Comparisons and score estimates](top-five-research.md)
 <!-- end top-five-study -->
 
 The highest verified project entry is the ranked embedding model at **0.6818 public Curve-PQ**. Start with the [independent geometry audit](#decision-after-the-independent-32-well-audit) for the next experiment. The early sections below preserve the progression from the first U-Net.

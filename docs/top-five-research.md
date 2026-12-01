@@ -10,7 +10,7 @@ On 32 historical full wells, the ranked pipeline averaged 0.68359. The worst eig
 
 The private depth-local notebook uses the public ResNet34 pixel-embedding checkpoint, a 6,400-row graph, a parallel-track merge guard, and a section classifier operating on all graph candidates. The standalone worker reproduced three stored full-well comparisons to 1e-8 before launch. The publication and scoring records are separate from the validation table below. [Private inference run](https://www.kaggle.com/code/moranzavdi/rogii-depth-local-curves) · [Scored submissions](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
-The depth-local inference run has been launched. A public score will appear only after Kaggle scores its prediction archive.
+**Kaggle scored entry 59218588 at 0.7369 public Curve-PQ**, a change of +0.0551 against entry two.
 
 Before submission, adding the paired gain from 16 new wells to 0.6818 gave 0.7139. One well contributed 84% of that gain. An independent sensitivity analysis used the submitted decoder's curve counts to poststratify a previously evaluated 32-well sample to the mix of all 1,000 unlabeled test predictions. That method gave **0.6909**. Its sample-only interval for the mean gain was +0.00029 to +0.01915. The same weighting estimated the already scored decoder at 0.68851, versus its actual 0.6818. Neither calculation captures the full uncertainty in public or private scoring. [Prospective 16-well audit](decoder-research-report.md)
 
@@ -50,6 +50,9 @@ Each row compares methods on the same wells. Intervals resample whole wells. A c
 | 440-well direct instance tracer, confirmation | 20 | 0.67538 | 0.68588 | +0.01050 | -0.01860 to +0.03870 | Held separately from the screen |
 | 440-well direct instance tracer, prospective audit | 32 | 0.70364 | 0.72178 | +0.01814 | -0.01353 to +0.05003 | Previously unused wells against nonlinear pruning |
 | Frozen broad instance tracer, final replication | 40 | 0.74650 | 0.72333 | -0.02317 | -0.05815 to +0.00881 | Separate replication after a positive but imprecise 32-well audit |
+| Image-style model selection | 72 | 0.72745 | 0.73561 | +0.00816 | -0.00906 to +0.02508 | Exploratory; the independent 40-well component lost 0.00187 |
+| Centerline voting, screen | 12 | 0.69890 | 0.70611 | +0.00721 | -0.00009 to +0.01511 | New centerline proposals and the frozen fourth-entry decoder |
+| Centerline voting, confirmation | 20 | 0.69575 | 0.70665 | +0.01090 | -0.00055 to +0.02499 | Separate whole-well comparison |
 
 ## Transfer across training batches
 
@@ -115,3 +118,23 @@ The first prospective audit gained +0.01814 on 32 wells and its interval crossed
 ## Fourth-entry score estimate across 144 distinct wells
 
 The exact frozen tree pipeline was scored on four disjoint cohorts of 40, 32, 32 and 40 wells. Their unweighted per-well mean was **0.7358**, with a stratified well-bootstrap interval of 0.6975 to 0.7729 for the batch-12 mean. This provides an absolute-score cross-check on the 0.7350 anchored forecast. Neither interval models public/private test shifts.
+
+## Submitted test outputs
+
+Across all 1,000 official test IDs, the second, third and fourth archives contained 30,182, 26,604 and 26,687 predicted curves. Compared with the third entry, the fourth produced fewer curves on 240 scans, more on 291 and equal counts on 469. Equal counts can still contain different geometries. These are archive checks and do not use hidden labels.
+
+## How much a better foreground detector could buy
+
+On the same 12 wells, the fourth-entry pipeline averaged 0.69890. Adding every labeled stroke inside the annotated zones while keeping the original detections gave 0.74919. Replacing the detected foreground in those zones entirely with rasterized true strokes gave 0.84503. Both interventions withheld curve identities from the decoder and retained its original image embeddings. These are label-assisted diagnostics of this decoder and rasterization.
+
+The image-only centerline model used a convolutional head on color and frozen image features. Pixels within 12 native pixels of an annotated line learned an offset toward it. The model deposited weighted votes at the predicted positions and supplied additional foreground support before curve joining. Training used 5,280 crops from 440 wells across eleven batches. This local experiment adapts the idea of neighboring pixels supplying evidence for a skeleton. [Wang et al., DeepFlux, CVPR 2019](https://openaccess.thecvf.com/content_CVPR_2019/papers/Wang_DeepFlux_for_Skeletons_in_the_Wild_CVPR_2019_paper.pdf)
+
+## Submission decision and prospective score estimate
+
+On the 40 previously unused wells, the third-entry pipeline changed Curve-PQ by +0.05652 against the second entry. The tree blend changed it by +0.00362 versus the third pipeline and by +0.06014 versus the second. The paired interval versus the third pipeline was +0.00083 to +0.00643. It improved 22 wells and regressed on 9.
+
+Using the new public score of 0.7369 as the anchor, the paired 40-well estimate for nonlinear pruning is 0.7405. Its accuracy depends on how well batch 12 represents the public test subset.
+
+Kaggle scored the nonlinear pruning entry 59219448 at **0.7404**, a change of +0.0035 versus the depth-local entry.
+
+The follow-up leaderboard export placed Moran Zavdi at **75 of 212** with 0.7404. Fifth scored 0.8920. The export file was `rogii-2-wellbore-curve-tracing-publicleaderboard-2026-12-01T19:55:26.csv`.
