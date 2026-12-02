@@ -3,7 +3,7 @@
 <!-- top-five-study -->
 ## December 1 model decisions
 
-The best official entry scored 0.7404, rank 75 of 212. Fifth scored 0.8920. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. The missed-curve and spurious-curve components account for 0.27442 points of error in the 32-well audit. Use paired complete scans when evaluating changes to curve identity. [Comparisons and score estimates](top-five-research.md)
+The best official entry scored 0.7404, rank 75 of 212. Fifth scored 0.8920. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. Centerline voting gained +0.01487 on 44 unused wells across all 11 earlier batches. The missed-curve and spurious-curve components account for 0.27442 points of error in the 32-well audit. Use paired complete scans when evaluating changes to curve identity. [Comparisons and score estimates](top-five-research.md)
 <!-- end top-five-study -->
 
 The highest verified project entry is the ranked embedding model at **0.6818 public Curve-PQ**. Start with the [independent geometry audit](#decision-after-the-independent-32-well-audit) for the next experiment. The early sections below preserve the progression from the first U-Net.

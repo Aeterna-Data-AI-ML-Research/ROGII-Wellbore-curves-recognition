@@ -53,6 +53,11 @@ Each row compares methods on the same wells. Intervals resample whole wells. A c
 | Image-style model selection | 72 | 0.72745 | 0.73561 | +0.00816 | -0.00906 to +0.02508 | Exploratory; the independent 40-well component lost 0.00187 |
 | Centerline voting, screen | 12 | 0.69890 | 0.70611 | +0.00721 | -0.00009 to +0.01511 | New centerline proposals and the frozen fourth-entry decoder |
 | Centerline voting, confirmation | 20 | 0.69575 | 0.70665 | +0.01090 | -0.00055 to +0.02499 | Separate whole-well comparison |
+| Centerline voting, independent cross-batch check | 44 | 0.72989 | 0.74476 | +0.01487 | +0.00732 to +0.02286 | Four previously unused wells from each of eleven batches |
+| Vote-context background suppression, screen | 12 | 0.76372 | 0.76486 | +0.00115 | +0.00004 to +0.00262 | Compared directly with additive voting |
+| Vote-context background suppression, confirmation | 20 | 0.67209 | 0.66942 | -0.00267 | -0.01556 to +0.00642 | Separate full wells |
+| 2,200-well joint context and identity model, screen | 12 | 0.77710 | 0.77716 | +0.00007 | -0.00827 to +0.00861 | Compared with the 440-well voting model |
+| 2,200-well optical head alone, screen | 12 | 0.77710 | 0.77742 | +0.00032 | -0.00787 to +0.00777 | Original embeddings retained |
 
 ## Transfer across training batches
 
@@ -128,6 +133,12 @@ Across all 1,000 official test IDs, the second, third and fourth archives contai
 On the same 12 wells, the fourth-entry pipeline averaged 0.69890. Adding every labeled stroke inside the annotated zones while keeping the original detections gave 0.74919. Replacing the detected foreground in those zones entirely with rasterized true strokes gave 0.84503. Both interventions withheld curve identities from the decoder and retained its original image embeddings. These are label-assisted diagnostics of this decoder and rasterization.
 
 The image-only centerline model used a convolutional head on color and frozen image features. Pixels within 12 native pixels of an annotated line learned an offset toward it. The model deposited weighted votes at the predicted positions and supplied additional foreground support before curve joining. Training used 5,280 crops from 440 wells across eleven batches. This local experiment adapts the idea of neighboring pixels supplying evidence for a skeleton. [Wang et al., DeepFlux, CVPR 2019](https://openaccess.thecvf.com/content_CVPR_2019/papers/Wang_DeepFlux_for_Skeletons_in_the_Wild_CVPR_2019_paper.pdf)
+
+Across 44 previously unavailable scans outside batch 12 and outside the reconstructed upstream training sample, the packaged voting decoder changed PQ by +0.01487. It improved the average in 11 of 11 batches. The stratified 95% interval was +0.00732 to +0.02286. The predeclared rule required a gain of at least 0.003 and six positive batches for a leaderboard trial.
+
+## Scaling the training set and learning curve identity
+
+A joint head trained on 17,600 windows of 384 × 384 pixels sampled from 2,200 wells across eleven batches. It predicted centerline evidence, local offsets and bounded corrections to the six pretrained curve-identity features. The detector backbone stayed fixed. Training excluded the 44 transfer wells. After 4,000 optimizer steps, the whole-well change against the smaller voting model was +0.00007 on 12 wells, with interval -0.00827 to +0.00861. This missed the prespecified +0.003 threshold. The optical-only ablation holds the original identity features fixed.
 
 ## Submission decision and prospective score estimate
 
