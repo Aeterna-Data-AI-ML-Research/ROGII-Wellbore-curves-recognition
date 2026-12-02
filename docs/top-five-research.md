@@ -1,6 +1,12 @@
 # Top-five leaderboard research
 
-## Leaderboard target
+## Current result on 2 December 2026
+
+Centerline voting scored **0.7521 public Curve-PQ**, up 0.0117 from nonlinear pruning. The 04:37 UTC leaderboard ranked the team **76 of 223**. Fifth scored **0.8922**, leaving 0.1401. Holding other teams fixed on this snapshot, the previous score would rank 78. The preceding snapshot had 212 teams and ranked 0.7404 at 75. [Official leaderboard](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/leaderboard)
+
+The learned centerline votes improved all eleven batch means on the frozen 44-well transfer test. The larger 2,200-well joint model failed to improve on the voting model in its 12-well screen. In a separate 12-well diagnostic, giving the decoder true ink locations produced 0.8450 while withholding curve identities. These results identify errors in both foreground detection and stroke grouping. A top-five score remains unverified.
+
+## Starting leaderboard target
 
 The Kaggle export at 11:18 UTC on 1 December 2026 put the configured team, Moran Zavdi, at **89 of 206 with 0.6818 Curve-PQ**. Fifth place scored **0.8920**, twentieth scored **0.8634** and fiftieth scored **0.8003**. Reaching fifth from 0.6818 requires gaining 0.2102, about 66% of the remaining distance to a perfect score. At the same snapshot, 0.7139 would rank 81st. The private 70% of the test set determines the final standings. [Official leaderboard](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/leaderboard) · [Competition rules and metric](competition.md)
 
