@@ -1,5 +1,9 @@
 # Project handoff
 
+## False ink and curve identity
+
+Entry 59253722 scored **0.7535** on public Curve-PQ. The team’s best is **0.7535**, rank **77/234** in the 2026-12-02 snapshot. Fifth place scored 0.8922. [False ink and curve identity](false-ink-and-curve-identity.md)
+
 <!-- top-five-study -->
 ## December 1 competition update
 

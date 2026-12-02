@@ -1,5 +1,9 @@
 # Strategies and next experiments
 
+## False ink and curve identity
+
+Use the higher-scoring official entry (**0.7535**) as the public control. The selected `continuity-neighbor + optical gap join` setting changed Curve-PQ by +0.00608 across the selection checks and +0.00090 on the independent 44 wells. For the next association change, evaluate identifiable flanks at crossings and gaps alongside recovered matches and spurious curves. Use the event counts and sampling criteria in the report to reproduce that diagnostic. [False ink and curve identity](false-ink-and-curve-identity.md)
+
 <!-- top-five-study -->
 ## December 1 model decisions
 

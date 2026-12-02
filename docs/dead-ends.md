@@ -1,5 +1,9 @@
 # Dead ends and conditions for revisiting them
 
+## False ink and curve identity
+
+The learned optical deletion rule removed 0.0554 extra traces per window but lost 0.0681 true matches on the 16-well screen. A blanket increase in the retention threshold to 0.50 on the original graph also lowered mean Curve-PQ. Revisit these approaches only with evidence that the discarded sections are preferentially false positives. [False ink and curve identity](false-ink-and-curve-identity.md)
+
 <!-- top-five-study -->
 ## December 1 confirmation failures
 

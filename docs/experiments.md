@@ -1,5 +1,9 @@
 # Curve-PQ experiments
 
+## False ink and curve identity
+
+Twelve graph and ink settings and four optical postprocessing settings were screened on 16 complete wells. `continuity-neighbor + optical gap join` scored 0.7535 on Kaggle after a final 44-well tie-break measured an incremental +0.00035 for adding the optical join. A separate prospective 44-well replication measured +0.00090 Curve-PQ (-0.00147 to +0.00315). [False ink and curve identity](false-ink-and-curve-identity.md)
+
 <!-- top-five-study -->
 ## December 1 full-well experiments
 
