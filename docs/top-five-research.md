@@ -158,3 +158,7 @@ The follow-up leaderboard export placed Moran Zavdi at **75 of 212** with 0.7404
 | Nonlinear pruning | 59219448 | 0.7404 | +0.0586 |
 
 The final snapshot ranked the team **75 of 212** with 0.7404. Fifth scored 0.8920, a gap of 0.1516.
+
+## Centerline voting follow-up
+
+Kaggle scored centerline voting at 0.7521 (submission 59235683). The team's best is 0.7521, rank 76 of 223. Fifth scored 0.8922. The paired change on independent wells was +0.01487, with a stratified interval of +0.00732 to +0.02286.
