@@ -59,16 +59,65 @@ All five file digests matched. Only split metadata was used for the disjointness
 - config `5c536a91de4756307fe6ab9ae95ba5939c79ae5f35c6ffc8ce6f1bb03e5dc19b`
 - hrnet `df76b2f3fe3b276729fc5f1f14a8db17f67ef109fc85cd6d98c229ca81ae7b65`
 
+```python
+assert len(calib_ids) == 60
+assert set(train_ids).isdisjoint(calib_ids)
+assert set(calib_ids).isdisjoint(tier1_ids | phase2_ids | reserve_ids | lockbox_ids)
+```
 
 ## Missing inputs and execution boundary
 
 ```text
+Traceback (most recent call last):
+  File "/tmp/rogii_gm_report.py", line 50, in <module>
+    if 'per_well' not in cn: raise KeyError(f"ConvNeXt OOF per_well missing in standalone-section-oof.json; available keys = {list(cn)}")
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 KeyError: "ConvNeXt OOF per_well missing in standalone-section-oof.json; available keys = ['cutoff', 'oof_curve_pq', 'folds', 'section_examples', 'coverage_floor', 'reports']"
 ```
 
 Phase 1C's `calibrate_v2.fit_oof` saves cutoff summaries and one pooled model. The original sync included top-level calibration JSON only. Reproduction requires the original ConvNeXt standalone section records (keys, features, labels and parts for all 60 wells), or equivalent fold-specific models and held-out outputs including per-window metrics. Track B per-well scores came from the pooled section model.
 
 Track B also requested frozen 16D vectors at every rasterized truth pixel during inference, including pixels outside the predicted foreground. The original sparse field-cache writer saved selected pixels and sampled pair probes. It did not persist complete truth-pixel probes. The local Phase 3A field backup contains HRNet fields. Exact replay needs the ConvNeXt foreground/embedding cache plus coverage of all newly introduced truth pixels on the ranked wells. Track B used a pooled section filter, so the requested fold-specific filter is a methodological change to that experiment.
+
+## Reviewed CPU evaluation wrapper
+
+The following wrapper was printed before the input gate. Execution, scorer parity and visual classifications remain unverified. The truth mask supplies union foreground while the embedding lookup uses pixel coordinates.
+
+```python
+def oracle_pair(well, bottom_ids, gt, zone, img, fields, probes, cfg, heldout, baseline, oof_pq):
+    import numpy as np
+    import frozen_control as graph
+    from track_b import raster, fit_paths, trace_parts
+    from oracle_metrics import summarize
+    assert well in bottom_ids and len(set(bottom_ids)) == 10
+    assert well not in heldout['fit_ids'] and well in heldout['test_ids']
+    assert fields['well'] == probes['well'] == well
+    direct = graph.metric.score_well(gt, baseline, zone, chunk=1600, details=True)
+    assert direct[0] == oof_pq
+    mask, truth = raster(gt, zone, img.shape[:2])
+    oy, ox = np.nonzero(truth)
+    fg, yy, xx, emb = (fields[k] for k in ('fg', 'y', 'x', 'v2_emb'))
+    assert fg.shape == img.shape[:2] and emb.shape == (len(yy), 16)
+    target = oy.astype(np.int64) * fg.shape[1] + ox
+    novel = ~np.isin(target, yy.astype(np.int64) * fg.shape[1] + xx)
+    assert np.array_equal(probes['positions'], target)
+    assert probes['v2_emb'].shape == (len(target), 16)
+    ey, ex = np.r_[yy, oy[novel]], np.r_[xx, ox[novel]]
+    vectors = np.concatenate((emb, probes['v2_emb'][novel].astype(np.float16)))
+    assert np.isfinite(vectors).all()
+    section_cfg = dict(cfg, section=dict(cfg['section'], model=heldout['model']))
+    outputs = {}
+    for name in ('Oracle 1A', 'Oracle 1B'):
+        prob = fg.copy()
+        if name == 'Oracle 1B':
+            prob[mask] = 0
+        prob[oy, ox] = 255
+        parts, rows = fit_paths(prob, ey, ex, vectors, cfg['graph']['THR'], cfg)
+        pred = trace_parts(parts, rows, img, section_cfg)
+        outputs[name] = (summarize(gt, pred, zone, len(img)), pred)
+    return outputs
+
+```
 
 ## December 5 revision · Track B ranking
 
@@ -90,6 +139,10 @@ Track B mean 0.773942, HRNet OOF mean 0.762619, per-well best-of-two mean 0.7859
 Exact missed/extra/geometry loss for these groups is unavailable. The saved window denominators cover 12 of 60 wells.
 
 ```text
+Traceback (most recent call last):
+  File "/tmp/rogii-ceil/report.py", line 20, in <module>
+    if missing:raise FileNotFoundError(f'Baseline window_metrics missing for {len(missing)} of 60 wells, including {missing[0]}. Track B wells contain only four per-well means.')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 FileNotFoundError: Baseline window_metrics missing for 48 of 60 wells, including 63fae5bf. Track B wells contain only four per-well means.
 ```
 
@@ -158,6 +211,60 @@ The 13.20645 MP pilot `c3fd7c55` scored **0.41264991** with the frozen graph and
 The projection includes model loading and pilot-only assertions. Actual cloud throughput was unmeasured. At the previous L4 rate of $0.69/hour, a 5–9 minute burst would cost about $0.06–$0.10, conditional on that runtime. This run used $0 in cloud GPU charges and zero Kaggle uploads.
 
 **Three-ceiling verdict: undetermined.** The pilot failed baseline parity. The ten-well foreground, linking/filter and residual ceilings and the five overlays were not produced. Even with parity, Track B assigns existing parts by majority proximity to truth. A residual after that operation measures the tested pipeline, and can include assignment, filtering and rasterization losses as well as skeleton loss.
+
+#### Executed evaluation wrapper
+
+```python
+def run_oracles(w, gt, z, img, cfg, fields, check):
+    import numpy as np
+    from track_b import raster, fit_paths, trace_parts
+    from oracle_metrics import assign_parts, summarize
+    prob, yy, xx, emb, ty, tx, truth_emb = fields
+    def identity_free(order, mode):
+        zone, true = raster(order, z, img.shape[:2])
+        oy, ox = np.nonzero(true)
+        np.testing.assert_array_equal(oy, ty)
+        np.testing.assert_array_equal(ox, tx)
+        p = prob.copy()
+        y, x, vectors = yy, xx, emb
+        if mode != 'Baseline':
+            if mode == 'Oracle 1B':
+                p[zone] = 0
+            p[oy, ox] = 255
+            novel = ~np.isin(oy * p.shape[1] + ox, yy.astype(np.int64) * p.shape[1] + xx)
+            y, x = np.r_[yy, oy[novel]], np.r_[xx, ox[novel]]
+            vectors = np.concatenate((emb, truth_emb[novel]))
+        parts, rows = fit_paths(p, y, x, vectors, cfg['graph']['THR'], cfg)
+        return parts, trace_parts(parts, rows, img, cfg)
+    pools = {mode: identity_free(gt, mode) for mode in ('Baseline','Oracle 1A','Oracle 1B')}
+    if check:
+        shuffled = list(reversed(gt))
+        repeated = identity_free(shuffled, 'Oracle 1B')
+        assert canonical(repeated) == canonical(pools['Oracle 1B'])
+        assert scalar_pq(shuffled,repeated[1],z) == scalar_pq(gt,pools['Oracle 1B'][1],z)
+    results = {}
+    for mode,pair in pools.items():
+        results[mode] = [summarize(gt,p,z,len(img)) for p in pair]
+    results['Oracle 3'] = [summarize(gt,p,z,len(img),deletion=True) for p in pools['Baseline']]
+    for mode, source in [('Oracle 2B','Baseline'),('Oracle 1B+2B','Oracle 1B')]:
+        results[mode] = [summarize(gt,assign_parts(p,gt,z),z,len(img)) for p in pools[source]]
+    return results,pools
+```
+
+#### Pilot log
+
+```text
+device mps logit min/max/std -14.590214 7.594839 2.223398 vertex AP 0.9813052022864552 positive/negative luma [np.float64(94.20528627312271), np.float64(224.2368294062659)] chroma [np.float64(127.35622339283233), np.float64(11.033020836471776)] inference seconds 31.87619937490672
+signed CUDA difference -0.06067620688918002 scorer difference 0.0 end-to-end MP/s 0.3272596111747144 projected minutes 48.53833050050995
+Traceback (most recent call last):
+  File "/tmp/rogii-ceil/gate.py", line 58, in <module>
+    try:run('c3fd7c55','mps')
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rogii-ceil/gate.py", line 53, in run
+    assert abs(delta)<=.025 and par==0,(delta,par)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (np.float64(-0.06067620688918002), np.float64(0.0))
+```
 
 ## CUDA architectural fork · 5 December 2026
 
@@ -363,6 +470,106 @@ The window starts at the first row shown below and spans up to 1,600 rows. Ties 
 | [d4712206](../runs/phase4-gm/cuda/d4712206.png) | 22400 | 0.00000000 | 1.00000000 | The target follows a near-vertical track. The baseline follows other visible ink, with one miss and one extra. The perfect-ink branch trace matches the target exactly under the metric. |
 | [c3fd7c55](../runs/phase4-gm/cuda/c3fd7c55.png) | 1600 | 0.40514802 | 0.79170875 | In the dense multitrack plot, production matches four of nine curves and adds two. Perfect ink plus branch assignment recovers eight and adds one. |
 | [a9cb5ac1](../runs/phase4-gm/cuda/a9cb5ac1.png) | 84800 | 0.32674928 | 0.41125758 | Several traces nearly coincide in the narrow central track on both sides of the horizontal break. Production matches 6 of 22. The branch oracle matches 8, misses 14, and adds 5. |
+
+### Verbatim executed diagnostic code
+
+Each eligible in-zone vertex votes for its nearest ground-truth curve within four pixels. The 50% denominator includes all vertices in the branch, including those outside the zone. An exact tie goes to the lowest curve index. Branches assigned to one identity remain separate geometric parts of its predicted curve. An unmatched branch is dropped. This rule can reject or shorten a legitimate trace.
+
+The production call imports track_a.production directly. Additional field probes supply the frozen 16D embeddings at rasterized truth pixels. The branch extractor uses production run connectivity before the greedy linker, and votes over the simplified branch vertices with an exact four-pixel Euclidean point-to-segment guard.
+
+```python
+def production(net,img,cfg):
+    raw,coverage=trace(net,None,img,cfg)
+    return raw,integer(raw),coverage
+
+def trace(net,old,img,cfg):
+    g=cfg['graph']
+    maps,op,y,x,e,_=native_fields(net,old,img,[(g['alpha'],g['sigma'])])
+    p,feat=for_graph(maps[0],op,y,x,e,g)
+    params(g)
+    parts,rows=raw_sections(p,feat)
+    params(BASE)
+    section=cfg['section']
+    return trim(parts,list(rows),section_probability(section['model'],list(rows.values())),
+                section['cutoff'],img)
+
+@torch.inference_mode()
+def native_fields(net, old, img, policies, pairs=None):
+    h,w = img.shape[:2]
+    raw_maps = np.empty((len(policies),h,w),np.uint8)
+    old_map = np.empty((h,w),np.uint8) if old is not None else None
+    y_parts,x_parts,e_parts = [],[],[]
+    probes = pairs.reshape(-1,2) if pairs is not None else np.empty((0,2),np.int32)
+    probe_vectors = np.zeros((len(probes),22),np.float32)
+    for y in range(0,h,1024):
+        for x in range(0,w,1024):
+            y0,x0=max(0,y-64),max(0,x-64)
+            y1,x1=min(h,y+1088),min(w,x+1088)
+            dy,dx=y0-y+64,x0-x+64
+            raster=np.full((1,1152,1152,3),255,np.uint8)
+            raster[0,dy:dy+y1-y0,dx:dx+x1-x0]=img[y0:y1,x0:x1]
+            src = torch.from_numpy(raster).to('cuda')
+            inp = src.permute(0,3,1,2).float()/255
+            with torch.autocast('cuda',torch.bfloat16):
+                pred = net(inp)
+```
+
+```python
+def production_fields(net,img,cfg,gt,z):
+    import track_a
+    from infer_v2_fields import native_fields
+    raw,_,_=track_a.production(net,img,cfg)
+    final=graph.metric._parse_curves(raw,ValueError,'raw production')
+    zone,truth=raster(gt,z,img.shape[:2])
+    oy,ox=np.nonzero(truth)
+    coordinates=np.column_stack((ox,oy)).astype(np.int32)
+    padded=coordinates if len(oy)%2==0 else np.vstack((coordinates,coordinates[-1:]))
+    policy=(cfg['graph']['alpha'],cfg['graph']['sigma'])
+    maps,_,yy,xx,em,probes=native_fields(net,None,img,[policy],padded.reshape(-1,2,2))
+    assert np.isfinite(em).all() and np.isfinite(probes).all()
+    fg=maps[0]
+    baseline,_=fit_paths(fg,yy,xx,em[:,6:],cfg['graph']['THR'],cfg)
+    key=yy.astype(np.int64)*img.shape[1]+xx
+    novel=~np.isin(oy*img.shape[1]+ox,key)
+    y,x=np.r_[yy,oy[novel]],np.r_[xx,ox[novel]]
+    vec=np.concatenate((em[:,6:],probes.reshape(-1,22)[:len(oy),6:].astype(np.float16)[novel]))
+    def perfect(labels):
+        inside,stroke=raster(labels,z,img.shape[:2])
+        p=fg.copy()
+        p[inside]=0
+        p[stroke]=255
+        parts,rows=fit_paths(p,y,x,vec,cfg['graph']['THR'],cfg)
+        return p,parts,trace_parts(parts,rows,img,cfg)
+    return fg,truth,zone,baseline,final,perfect
+```
+
+```python
+def raw_branches(mask):
+    for top in range(0,len(mask),6400):
+        end=min(len(mask),top+6400)
+        lo=max(0,top-256)
+        y,l,r=graph.runs_of(mask[lo:min(len(mask),end+256)])
+        if not len(y):continue
+        _,_,labels,_=graph.build(y,l,r)
+        order=np.lexsort((y,labels))
+        for ix in np.split(order,np.flatnonzero(np.diff(labels[order]))+1):
+            a=np.asarray(graph._chain_points(y[ix]+lo,l[ix],r[ix]),dtype=float)
+            if len(a)>=2:
+                yield from graph.clip([a],top,end-1)
+
+def assign(branches, nearest, zone):
+    groups=defaultdict(list)
+    for part in branches:
+        if len(part)<2:continue
+        ids=nearest(part)
+        valid=(ids>=0)&in_zone(part,zone)
+        if not valid.any():continue
+        count=np.bincount(ids[valid])
+        winner=count.argmax()
+        if 2*count[winner]>=len(part):
+            groups[int(winner)].append(part)
+    return list(groups.values())
+```
 
 ### Compute and local artifacts
 

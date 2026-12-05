@@ -91,6 +91,100 @@ The model matched 43 of 44 curve-window instances with one extra, compared with 
 
 The four windows were intentionally used both for optimization and for the overfit gate. Passing establishes the ability to represent and fit this well. Generalization, the effect of crowding oversampling, and unseen-well PQ remain open. The measured train prevalence is 25.81% crowded windows and 4.34% first-two windows. Those denominators provide a reference for any deliberate oversampling. Lossless WebP had the smallest footprint of the three tested formats. Among the timed configurations, physical batch 1 without checkpointing had the lowest forward/backward time per example at both widths. The scale-up decision remains with the DS lead.
 
+### Verbatim core loops
+
+Hungarian assignment and globally differentiable in-zone loss from objective.py.
+
+```python
+def match_loss(cls,vis,z,rows,zone):
+    h,w=zone.shape
+    assert len(rows)<=len(cls)
+    columns=torch.arange(w,device=z.device,dtype=torch.float32)
+    with torch.no_grad():
+        native=z.softmax(-1)
+        support=(native*zone).sum(-1)
+        vis_prob=vis.float().sigmoid()
+        inside=(support*vis_prob).sum(-1)/vis_prob.sum(-1).clamp_min(1e-8)>=.5
+    spatial=masked_columns(z,zone)
+    active=rows.isfinite()
+    truth=rows.nan_to_num()/2
+    # For absent GT rows, supervise visibility only where that query is observably inside.
+    observed=zone.any(-1)[None,None,:]&(active[None]|(support[:,None]>=.5))
+    logits=vis.float()[:,None,:].expand(-1,len(rows),-1)
+    binary=active.float()[None].expand_as(logits)
+    bce=(F.binary_cross_entropy_with_logits(logits,binary,reduction='none')*observed).sum(-1)/observed.sum(-1).clamp_min(1)
+    prob=logits.sigmoid()*observed
+    dice=1-(2*(prob*binary).sum(-1)+1)/((prob+binary*observed).sum(-1)+1)
+    with torch.no_grad():
+        expected=spatial.softmax(-1).float()@columns
+        dist=((expected[:,None]-truth).abs()*active).sum(-1)/active.sum(-1).clamp_min(1)/w
+        cost=-cls.float().sigmoid()[:,None]+bce+dice+4*dist
+        qi,ti=linear_sum_assignment(cost.cpu().numpy())
+    qi=torch.as_tensor(qi,device=z.device);ti=torch.as_tensor(ti,device=z.device)
+    labels=torch.zeros_like(cls);labels[qi]=1
+    weight=torch.where(labels>0,1.,inside.float()*.15)
+    loss=(F.binary_cross_entropy_with_logits(cls.float(),labels.float(),reduction='none')*weight).sum()/weight.sum().clamp_min(1)
+    if not len(qi):return loss
+    loss=loss+(bce[qi,ti]+dice[qi,ti]).mean()
+    owner,y=torch.where(active[ti])
+    if not len(y):return loss
+    line=spatial[qi[owner],y].float();target=truth[ti[owner],y]
+    gaussian=torch.exp(-.5*((columns-target[:,None])/.75).square())*zone[y]
+    gaussian=gaussian/gaussian.sum(-1,keepdim=True).clamp_min(1e-12)
+    logp=line.log_softmax(-1).masked_fill(~zone[y],0)
+    ce=-(gaussian*logp).sum(-1).mean()
+    return loss+ce+F.smooth_l1_loss(line.softmax(-1)@columns,target)/w
+```
+
+Subpixel decoding, boundary assignment and disjoint-core stitching from decode.py.
+
+```python
+def decode(output,top,left,thr_cls=.5,thr_vis=.5):
+    cls,vis,z,q=(x.detach() for x in output)
+    tracks=[]
+    for i in torch.where(cls.sigmoid()>thr_cls)[0].tolist():
+        rows=torch.where(vis[i].sigmoid()>thr_vis)[0]
+        x=2*local_x(z[i,rows]).cpu().numpy()+left
+        xy=np.c_[x,2*rows.cpu().numpy()+top]
+        pieces=parts(xy)
+        if pieces:
+            vector=q[i].float().cpu().numpy()
+            tracks.append(Track(np.concatenate(pieces),vector/max(np.linalg.norm(vector),1e-8),float(cls[i].sigmoid())))
+    return sorted(tracks,key=key)
+
+def pairs(left,right,band,axis):
+    cost=np.full((len(left),len(right)),1e6)
+    for i,a in enumerate(left):
+        pa=a.xy[(a.xy[:,axis]>=band[0])&(a.xy[:,axis]<band[1])]
+        for j,b in enumerate(right):
+            pb=b.xy[(b.xy[:,axis]>=band[0])&(b.xy[:,axis]<band[1])]
+            y,ia,ib=np.intersect1d(pa[:,1],pb[:,1],return_indices=True)
+            if len(y)<2:continue
+            distance=np.abs(pa[ia,0]-pb[ib,0]).mean()
+            if distance<=6:cost[i,j]=distance+1-np.clip(a.vector@b.vector,-1,1)
+    return {j:i for i,j in zip(*linear_sum_assignment(cost)) if cost[i,j]<1e6}
+
+def disjoint_cores(windows):
+    history={};previous=[];identity={};scores={};next_id=0
+    for top,bottom,tiles in windows:
+        current=horizontal(tiles)
+        matches=pairs(previous,current,(top-64,top),1)
+        next_identity={}
+        for j,t in enumerate(current):
+            if j in matches:owner=identity[matches[j]]
+            else:owner=next_id;next_id+=1
+            core=t.xy[(t.xy[:,1]>=top)&(t.xy[:,1]<bottom)]
+            if len(core):
+                history.setdefault(owner,[]).append(core)
+                scores[owner]=max(scores.get(owner,0),t.score)
+            next_identity[j]=owner
+        previous,identity=current,next_identity
+    ranked=sorted(history,key=lambda i:(-scores[i],i))
+    curves=[parts(np.concatenate(history[i])) for i in ranked]
+    curves=[c for c in curves if c]
+    return curves[:300],len(curves)>300
+```
+
 ### Compute receipt
 
 Runpod returned EXITED for both pods. The first provisioned RTX PRO 4500, g4ezgbwo1717xi, ran for 117 seconds before the revised Mac-first instruction took effect (estimated $0.0234). The revised CUDA gate used one 32 GB RTX PRO 4500 Blackwell on pod 5nap6eic6bgydp in EU-RO-1 at $0.72/hour, from 03:51:18 UTC until 03:56:37 UTC (5.32 min, estimated $0.0638). Local receipt and overlay sync finished before the supervising API stop. A separate get-pod read confirmed EXITED at 03:56:38 UTC. Combined estimated GPU spend was $0.0872. At the billing read both pod-specific ledgers had zero posted records. Estimates exclude separately billed persistent storage. No Kaggle upload, 1,200-well shard build, or full training run was performed.

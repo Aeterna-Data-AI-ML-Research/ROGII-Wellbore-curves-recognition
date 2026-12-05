@@ -106,3 +106,232 @@ Each loss entry averages the preceding 250 micro-steps. Step 0 and historical gr
 | Pretrained bootstrap | 51e609b46cdb9f7e0fca9cdf4e35ffe3c7608b32def14d4d60e0948718e9c22e |
 
 Runpod a2kx5avwo3xd15 opened at 2026-12-04T08:13:37.165Z for artifact retrieval and confirmed EXITED at 2026-12-04T08:14:35.780Z. The retrieval used 58 seconds of pod runtime. The diagnostic ran on the Mac. A new training run requires DS Lead approval.
+
+## Verbatim source
+
+### Foreground loss
+
+[chromatic_hrnet.py L59](</Users/mz/Documents/Codex/2026-11-30/can/work/phase3/chromatic_hrnet.py:59>)
+
+```text
+ 59  def foreground_loss(logit,data):
+ 60      rgb = data['image']
+ 61      z = data['zone_mask']
+ 62      true = data['foreground']&z
+ 63      per_pixel = F.binary_cross_entropy_with_logits(logit,true.float(),reduction='none')
+ 64      chroma = rgb.amax(1,keepdim=True)-rgb.amin(1,keepdim=True)
+ 65      intensity = rgb.mean(1,keepdim=True)
+ 66      surround = F.max_pool2d(intensity,(1,21),stride=1,padding=(0,10))
+ 67      difficult = true & ((chroma>12/255) | (surround-intensity<140/255))
+ 68      bg = per_pixel[z&~true]
+ 69      hard_count = max(1,round(.05*bg.numel())) if bg.numel() else 0
+ 70      mining = bg.topk(hard_count,sorted=False).values.sum() if hard_count else per_pixel.new_zeros(())
+ 71      bce = ((per_pixel*z).sum()+.5*(per_pixel*difficult).sum()+.5*mining)/(
+ 72          z.sum()+.5*difficult.sum()+.5*hard_count).clamp_min(1)
+ 73      p = logit.sigmoid()
+ 74      dice = 1-(2*(p*true).sum()+1)/((p*z).sum()+true.sum()+1)
+ 75      return bce,dice
+ 76  
+ 77  
+ 78  def loss(pred,data):
+ 79      z = data['zone_mask']
+ 80      bce,dice = foreground_loss(pred['fg'].float(),data)
+ 81      ids = data['inst_mask'].masked_fill(~z[:,0],0)
+ 82      emb = discriminative(pred['emb'].float(),ids,data['instances'],data['hard_pairs'])
+ 83      support = data['vote_support']&z
+ 84      weight = support*(1+.5*data['near_second'])
+ 85      offset_map = F.smooth_l1_loss(pred['offset'].float(),data['offset_target'].float(),beta=1/12,reduction='none')
+ 86      offset = (offset_map*weight).sum()/(2*weight.sum()).clamp_min(1)
+ 87      return dict(total=bce+dice+emb+offset,fg=bce+dice,bce=bce,dice=dice,emb=emb,offset=offset)
+```
+
+### EMA update and checkpoint saves
+
+[phase1_train_backbone.py L130](</Users/mz/Documents/Codex/2026-11-30/can/work/event-v3/scripts/phase1_train_backbone.py:130>)
+
+```text
+130  @torch.no_grad()
+131  def update_ema(ema, model):
+132      for ema_value, value in zip(ema.parameters(), model.parameters()):
+133          ema_value.lerp_(value, .001)
+134  
+```
+
+[train_hrnet.py L152](</Users/mz/Documents/Codex/2026-11-30/can/work/phase3/train_hrnet.py:152>)
+
+```text
+152  def train_stage(stage,height,steps,peak,train,setup,proxy,started):
+153      model=restore_model().train()
+154      ema=copy.deepcopy(model).eval().requires_grad_(False)
+155      bootstrap=OUT/'pretrained-initial.pt'
+```
+
+[train_hrnet.py L179](</Users/mz/Documents/Codex/2026-11-30/can/work/phase3/train_hrnet.py:179>)
+
+```text
+179      t0=time.monotonic()
+180      for step,cpu in enumerate(loader(ds,batch,begin,steps,96137+stage),begin+1):
+181          x=data_device(cpu)
+182          with torch.autocast('cuda',torch.bfloat16):
+183              terms=loss(model(x['image']),x)
+184          (terms['total']/accum).backward()
+185          rolling.append(torch.stack([v.detach() for v in terms.values()]))
+186          if step%accum==0:
+187              torch.nn.utils.clip_grad_norm_(model.parameters(),1.,error_if_nonfinite=True)
+188              optimizer.step()
+189              schedule.step()
+190              update_ema(ema,model)
+191              optimizer.zero_grad(set_to_none=True)
+```
+
+[train_hrnet.py L209](</Users/mz/Documents/Codex/2026-11-30/can/work/phase3/train_hrnet.py:209>)
+
+```text
+209          if step%5000!=0:
+210              continue
+211          path=OUT/f'stage{stage}-ema-{step:05d}.pt'
+212          tag=save(path,ema.state_dict())
+213          stats=proxy.run(ema)
+214          recall,touch=proxy_metrics(stats)
+215          record=dict(stage=stage,step=step,file=path.name,sha256=tag,recall_at_128=recall,touch_auroc=touch,
+216                      fg_pr_auc=stats['voted_foreground']['pr_auc_trapezoid'],bootstrap_sha256=sha(bootstrap),proxy=stats)
+217          atomic(OUT/f'stage{stage}-proxy-{step:05d}.json',record)
+218          gradients={k:v.grad for k,v in model.named_parameters() if v.grad is not None}
+219          save(latest,dict(stage=stage,step=step,contract=sha(OUT/'training-contract.json'),model=model.state_dict(),
+220                           gradients=gradients,
+221                           ema=ema.state_dict(),optimizer=optimizer.state_dict(),scheduler=schedule.state_dict()))
+```
+
+### HRNet backbone, chromatic stem and foreground logit
+
+[chromatic_hrnet.py L13](</Users/mz/Documents/Codex/2026-11-30/can/work/phase3/chromatic_hrnet.py:13>)
+
+```text
+ 13          self.backbone = timm.create_model('hrnet_w32.ms_in1k', pretrained=pretrained,
+```
+
+[chromatic_hrnet.py L20](</Users/mz/Documents/Codex/2026-11-30/can/work/phase3/chromatic_hrnet.py:20>)
+
+```text
+ 20          self.adapters = nn.ModuleList(nn.Conv2d(channels[i],16,1,bias=False) for i in self.stages)
+ 21          self.reduce4 = nn.Sequential(nn.Conv2d(16*len(self.stages),48,1,bias=False),
+ 22                                       nn.GroupNorm(8,48),nn.SiLU())
+ 23          self.vertical = nn.GRU(48,24,bidirectional=True,batch_first=True)
+ 24          self.context = nn.Conv2d(96,24,1,bias=False)
+ 25          self.skip1 = nn.Sequential(nn.Conv2d(4,24,3,padding=1,bias=False),nn.GroupNorm(6,24),nn.SiLU())
+ 26          self.skip2 = nn.Sequential(nn.Conv2d(24,32,3,stride=2,padding=1,bias=False),nn.GroupNorm(8,32),nn.SiLU())
+ 27          self.fuse2 = nn.Sequential(nn.Conv2d(56,24,1,bias=False),nn.GroupNorm(6,24),nn.SiLU())
+ 28          self.fuse1 = nn.Sequential(nn.Conv2d(48,24,1,bias=False),nn.GroupNorm(6,24),nn.SiLU())
+ 29          self.fg = nn.Conv2d(24,1,1)
+ 30          self.offset = nn.Conv2d(24,2,1)
+ 31          self.embed = nn.Conv2d(24,16,1)
+ 32          self.register_buffer('mean',torch.tensor([.485,.456,.406]).view(1,3,1,1),persistent=False)
+ 33          self.register_buffer('sd',torch.tensor([.229,.224,.225]).view(1,3,1,1),persistent=False)
+ 34  
+ 35      @staticmethod
+ 36      def resize(x,ref):
+ 37          return F.interpolate(x,size=ref.shape[-2:],mode='bilinear',align_corners=False)
+ 38  
+ 39      def forward(self,rgb):
+ 40          levels = self.backbone((rgb-self.mean)/self.sd)
+ 41          stages = [self.resize(a(levels[i]),levels[self.stage4]) for i,a in zip(self.stages,self.adapters)]
+ 42          f4 = self.reduce4(torch.cat(stages,dim=1))
+ 43          batch,channels,height,width = f4.shape
+ 44          seq = f4.permute(0,3,2,1).reshape(batch*width,height,channels)
+ 45          with torch.autocast(device_type=rgb.device.type,enabled=False):
+ 46              vertical,_ = self.vertical(seq.float())
+ 47          vertical=vertical.to(f4.dtype)
+ 48          vertical = vertical.reshape(batch,width,height,48).permute(0,3,2,1)
+ 49          context = self.context(torch.cat((f4,vertical),dim=1))
+ 50          chroma = rgb.amax(1,keepdim=True)-rgb.amin(1,keepdim=True)
+ 51          stem1 = self.skip1(torch.cat((rgb,chroma),dim=1))
+ 52          stem2 = self.skip2(stem1)
+ 53          up = self.fuse2(torch.cat((stem2,self.resize(context,stem2)),dim=1))
+ 54          full = self.fuse1(torch.cat((stem1,self.resize(up,stem1)),dim=1))
+ 55          return dict(fg=self.fg(full),offset=self.offset(full).tanh(),
+ 56                      emb=F.normalize(self.embed(full),dim=1,eps=1e-6))
+```
+
+### Proxy tiling and metrics
+
+[proxy.py L54](</Users/mz/Documents/Codex/2026-11-30/can/work/phase1c/proxy.py:54>)
+
+```text
+ 54              with Image.open(data/'inputs'/f'train_images_{b}'/(well+'.tif')) as image:
+ 55                  with Image.open(data/'inputs'/f'train_masks_{b}'/(well+'.png')) as mask:
+ 56                      for fraction in (.2,.5,.8):
+ 57                          x,y = vertices[depth[int((len(depth)-1)*fraction)]]
+ 58                          left = int(np.clip(x-SIZE/2,0,max(0,image.width-SIZE)))
+ 59                          top = int(np.clip(y-SIZE/2,0,max(0,image.height-SIZE)))
+ 60                          w,h = min(SIZE,image.width-left),min(SIZE,image.height-top)
+ 61                          z = crop_zones(r['zone'],left,top,w,h)
+ 62                          if not len(z):
+ 63                              continue
+ 64                          box = (left,top,left+w,top+h)
+ 65                          tile = np.full((SIZE,SIZE,3),255,np.uint8)
+ 66                          tile[:h,:w] = np.asarray(image.crop(box).convert('RGB'))
+ 67                          png = np.asarray(mask.crop(box))
+ 68                          local = [[a-[left,top] for a in graph.clip(c,top,top+h-1)] for c in gt]
+ 69                          local = [c for c in local if c]
+ 70                          pos = annotated_vertices(raw_parts(local),z,(h,w))
+ 71                          neg = sampled_background(png,local,z,graph.metric,rng,limit=5000)
+ 72                          pair,cat = probe_pairs(local,z,h,w,rng,maximum=150)
+ 73                          if len(pos) and len(neg):
+ 74                              self.crops.append((well,tile,h,w,local,z,pos,neg,pair,cat))
+ 75  
+ 76      @torch.inference_mode()
+ 77      def run(self, net):
+ 78          fg = {(alpha): [np.zeros(256,np.int64),np.zeros(256,np.int64)] for alpha in (0.,.5)}
+ 79          annotation = [[] for _ in range(4)]
+ 80          chains = [[] for _ in range(4)]
+ 81          for well,img,h,w,gt,z,pos,neg,pair,cat in self.crops:
+ 82              x = torch.from_numpy(img).to('cuda').permute(2,0,1).float()[None]/255
+ 83              with torch.autocast('cuda',torch.bfloat16):
+ 84                  pred = net(x)
+ 85              p = pred['fg'].float().sigmoid()
+ 86              mass = vote_mass(p,pred['offset'])
+ 87              voted = vote_map(mass,.75)
+ 88              maps = {}
+ 89              for alpha in fg:
+ 90                  m = (255*blend(p,voted,alpha)).round().byte()[0,0,:h,:w].cpu().numpy()
+ 91                  maps[alpha] = m
+ 92                  fg[alpha][0] += hist(m,pos)
+ 93                  fg[alpha][1] += hist(m,neg)
+```
+
+[foreground_audit.py L63](</Users/mz/Documents/Codex/2026-11-30/can/work/phase1b/foreground_audit.py:63>)
+
+```text
+ 63  def summarize(positive, negative):
+ 64      positive=np.asarray(positive,dtype=np.int64);negative=np.asarray(negative,dtype=np.int64)
+ 65      if not positive.sum() or not negative.sum():
+ 66          raise ValueError('Both sampled classes are needed')
+ 67      p=np.cumsum(positive[::-1]);n=np.cumsum(negative[::-1])
+ 68      precision=np.divide(p,p+n,out=np.zeros_like(p,dtype=float),where=p+n>0)
+ 69      recall=p/positive.sum()
+ 70      integral=float(precision @ np.diff(np.r_[0,recall]))
+ 71      precision = np.where(p+n > 0, precision, 1.)
+ 72      auc = float(np.trapezoid(np.r_[1., precision], np.r_[0., recall]))
+ 73      levels = {'p10': .1, 'p25': .25, 'median': .5, 'p90': .9, 'p99': .99}
+ 74      def quantiles(counts):
+ 75          distribution = np.cumsum(counts) / counts.sum()
+ 76          return {name: float(np.searchsorted(distribution, q)/255) for name, q in levels.items()}
+ 77      return dict(positive_vertices=int(positive.sum()), sampled_background=int(negative.sum()),
+ 78                  average_precision=integral, pr_auc_trapezoid=auc,
+ 79                  vertex_probability_quantiles=quantiles(positive),
+ 80                  background_probability_quantiles=quantiles(negative),
+ 81                  thresholds={t: dict(recall=float(recall[255-t]),
+ 82                                      background_false_positive_rate=float(n[255-t]/negative.sum()))
+ 83                              for t in THRESHOLDS})
+```
+
+### Training image scaling
+
+[train_v2.py L53](</Users/mz/Documents/Codex/2026-11-30/can/work/phase1c/train_v2.py:53>)
+
+```text
+ 53  def data_device(data):
+ 54      return dict(image=data['image'].to('cuda',non_blocking=True).float().div_(255).contiguous(memory_format=torch.channels_last),
+ 55                  instances=data['instances'],hard_pairs=[t.to('cuda',non_blocking=True) for t in data['hard_pairs']],
+ 56                  **{k:v.to('cuda',non_blocking=True) for k,v in data.items() if k not in ('image','instances','hard_pairs')})
+```
