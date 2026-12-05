@@ -71,3 +71,7 @@ python -m kaggle kernels output mufasasimon/rogii-u-net-pixel-embeddings-lb-0-59
 Set `GRAPH_NOTEBOOK`, `EMBEDDING_CHECKPOINT` and `WELL_SCAN` in the final example of the benchmark notebook, then enable `RUN_EMBEDDING_SCAN`. The notebook verifies the graph cell and checkpoint digest. Its default returns the ranked graph curves for the TIFF. To replay the 32-well experimental candidate, enable `EXPERIMENTAL_GEOMETRY`. Scoring requires the organizer's `metric.py` and the training annotations. Inference accepts an RGB scan alone. The manifest must retain all test IDs as strings, including leading zeros.
 
 The scorer limits each continuous part independently. The serializer introduces a gap at a shared existing vertex if a part would exceed two million pixels of arc length. It preserves every segment and the curve ID. [Pinned source and weights](https://www.kaggle.com/code/mufasasimon/rogii-u-net-pixel-embeddings-lb-0-5999?scriptVersionId=375944065) · [Benchmark notebook](../notebooks/01_curve_pq_benchmark.ipynb)
+
+## Reproduce the latest entry
+
+Entry 59253722 (0.7535) adds centerline voting, continuity-neighbor links and an optical gap join to the depth-local decoder. Its notebook, research scripts and reproduction notes are in the Git-ignored `runs/top-five-research/work/top5/ink-links/` directory. Start with `REPRODUCING.md` there. The scored archive and receipt are in `runs/ink-links-submission/`. The notebook expects the upstream embedding checkpoint above as an input. [False ink and curve identity](false-ink-and-curve-identity.md)

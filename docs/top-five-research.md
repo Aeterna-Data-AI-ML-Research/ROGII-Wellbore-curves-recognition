@@ -1,6 +1,8 @@
 # Top-five leaderboard research
 
-## Current result on 2 December 2026
+## Centerline voting result on 2 December 2026
+
+The team's best is now **0.7535** (entry 59253722, rank 77 of 234). That entry added continuity-neighbor links and an optical gap join to centerline voting. [False ink and curve identity](false-ink-and-curve-identity.md)
 
 Centerline voting scored **0.7521 public Curve-PQ**, up 0.0117 from nonlinear pruning. The 04:37 UTC leaderboard ranked the team **76 of 223**. Fifth scored **0.8922**, leaving 0.1401. Holding other teams fixed on this snapshot, the previous score would rank 78. The preceding snapshot had 212 teams and ranked 0.7404 at 75. [Official leaderboard](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/leaderboard)
 
@@ -167,4 +169,4 @@ The final snapshot ranked the team **75 of 212** with 0.7404. Fifth scored 0.892
 
 ## Centerline voting follow-up
 
-Kaggle scored centerline voting at 0.7521 (submission 59235683). The team's best is 0.7521, rank 76 of 223. Fifth scored 0.8922. The paired change on independent wells was +0.01487, with a stratified interval of +0.00732 to +0.02286.
+Kaggle scored centerline voting at 0.7521 (submission 59235683). At that snapshot the team's best was 0.7521, rank 76 of 223. Fifth scored 0.8922. Entry 59253722 later raised the best to 0.7535. The paired change on independent wells was +0.01487, with a stratified interval of +0.00732 to +0.02286.

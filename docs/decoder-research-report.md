@@ -6,7 +6,7 @@ The submitted ranked embedding decoder earned **0.6818 public Curve-PQ**. On 16 
 
 ## Estimated public score
 
-Adding this fresh paired change to the measured public baseline gives **0.7139**. Under the assumption that the batch-12 mean gain transfers exactly, the endpoints implied by local sampling uncertainty are **0.6826 to 0.7701**. Different scan distributions, public test sampling and device differences introduce additional uncertainty. This range describes uncertainty in a local mean and cannot serve as a calibrated leaderboard prediction interval. Only the two earlier project entries have measured public scores. [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
+Adding this fresh paired change to the measured public baseline gives **0.7139**. Under the assumption that the batch-12 mean gain transfers exactly, the endpoints implied by local sampling uncertainty are **0.6826 to 0.7701**. Different scan distributions, public test sampling and device differences introduce additional uncertainty. This range describes uncertainty in a local mean and cannot serve as a calibrated leaderboard prediction interval. When this audit was written, only the two earlier project entries had measured public scores. Kaggle later scored this candidate at 0.7369, 0.0230 above the estimate. [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
 For context, entry two improved over entry one by 0.2364 in public scoring, versus 0.26442 on the historical 32-well cohort and 0.27764 on the 24-well cohort. Applying those historical transfer ratios to this candidate gives 0.7105 and 0.7092, respectively. These are sensitivity checks from one earlier model change.
 
@@ -37,7 +37,7 @@ Drop this routing rule. Even knowing both outcomes on every replay well would ha
 
 ## Research decision
 
-Advance this frozen candidate to a scored comparison. Keep the paired control and record the delivered archive and public receipt. The 16 audit IDs are now exposed. The original pool has 179 unused wells remaining.
+Advance this frozen candidate to a scored comparison. Kaggle scored it as entry 59218588 at **0.7369** public Curve-PQ, +0.0551 over entry two. The 16 audit IDs are now exposed. This audit left 179 unused wells in the original pool. After the later December audits, 35 remain. [Cohort ledger](validation-cohorts.json)
 
 ## Per-well Curve-PQ
 

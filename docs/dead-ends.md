@@ -37,7 +37,7 @@ Recalibrating the cutoff to 0.50 reduced matches on a separate holdout. Changing
 
 The two neural refinements, learned edge ordering, thick-run centering, raw ink-color features, horizontal reflection, and maximum-depth branch selection failed to produce a repeatable whole-well gain. The latter gained 0.02524 on selection and lost 0.01598 on confirmation. Agreeing better on distant same-curve crops also brought distinct curves closer, so improvements in embedding loss alone did not select a new model. [Held-out scores and settings](experiments.md#models-and-alternatives-evaluated-on-the-mac)
 
-Depth-local reconstruction and window pruning merit further study. Their improvements varied by cohort. Keep them on the research branch of the modeling workflow and use the frozen ranked decoder when reproducing the second official entry. [Paired 32-well comparison](experiments.md#curve-identity-and-local-filtering)
+Depth-local reconstruction and window pruning varied by cohort in this comparison. A later fresh 16-well audit favored them, and they scored 0.7369 as entry 59218588. Every later entry builds on that decoder. Use the frozen ranked decoder only to reproduce the second official entry. [Depth-local audit](decoder-research-report.md) [Paired 32-well comparison](experiments.md#curve-identity-and-local-filtering)
 
 Adding a half-resolution view, restricting small-component absorption, and refining cross-depth identities with a distance-preservation loss did not earn promotion. Widening the touching-component threshold gave inconsistent effect sizes. The underlying final scorer and its per-window decomposition are the comparison criteria for future trials. [Last local comparisons](experiments.md#further-local-comparisons)
 

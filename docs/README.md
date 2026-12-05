@@ -2,15 +2,26 @@
 
 ## False ink and curve identity
 
-Entry 59253722 scored **0.7535** on public Curve-PQ. The team’s best is **0.7535**, rank **77/234** in the 2026-12-02 snapshot. Fifth place scored 0.8922. [False ink and curve identity](false-ink-and-curve-identity.md)
+Entry 59253722 scored **0.7535** on public Curve-PQ. The team’s best is **0.7535**, rank **77/234** in the 2026-12-02 snapshot. Fifth place scored 0.8922. The validation ledger has 35 unallocated batch-12 wells. [False ink and curve identity](false-ink-and-curve-identity.md) · [Cohort ledger](validation-cohorts.json)
+
+| Entry | Submission | Public Curve-PQ | Model | Record |
+| --- | ---: | ---: | --- | --- |
+| 1 | 59178334 | 0.4454 | Organizer U-Net with color-aware split | [First entry](#first-leaderboard-entry) |
+| 2 | 59201185 | 0.6818 | Pixel embeddings, 300-row graph, ranked pruning | [Second entry](#second-leaderboard-entry) |
+| 3 | 59218588 | 0.7369 | Depth-local 6,400-row sections, merge guard, section classifier | [Decoder audit](decoder-research-report.md) |
+| 4 | 59219448 | 0.7404 | Entry 3 with nonlinear section pruning | [Top-five research](top-five-research.md#final-official-scores) |
+| 5 | 59235683 | 0.7521 | Entry 4 with centerline voting | [Centerline voting](top-five-research.md#centerline-voting-follow-up) |
+| 6 | 59253722 | **0.7535** | Entry 5 with continuity-neighbor links and optical gap join | [False ink and curve identity](false-ink-and-curve-identity.md) |
+
+Each run's archive and receipt are under the Git-ignored `runs/` directory. The sections below the guide table record entries one and two.
 
 <!-- top-five-study -->
 ## December 1 competition update
 
-The best official entry scored 0.7521, rank 76 of 223. Fifth scored 0.8922. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. Centerline voting gained +0.01487 on 44 unused wells across all 11 earlier batches. The 11:18 UTC snapshot put fifth at 0.8920. [Detailed research report](top-five-research.md)
+When this update was written, the best official entry was centerline voting at 0.7521, rank 76 of 223. Fifth scored 0.8922. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. Centerline voting gained +0.01487 on 44 unused wells across all 11 earlier batches. The 11:18 UTC snapshot put fifth at 0.8920. [Detailed research report](top-five-research.md)
 <!-- end top-five-study -->
 
-**Submission 59201185 earned 0.6818 public Curve-PQ, rank 89 of 206 in the saved snapshot.** The second entry improved on the first by 0.2364. [Scored entries and archive](#second-leaderboard-entry) · [Where the score is lost](experiments.md#where-the-score-is-lost)
+Submission 59201185 earned 0.6818 public Curve-PQ, rank 89 of 206 in the saved snapshot. The second entry improved on the first by 0.2364. [Scored entries and archive](#second-leaderboard-entry) · [Where the score is lost](experiments.md#where-the-score-is-lost)
 
 The first leaderboard entry uses the published U-Net and the color-aware decoder at model commit `2f1e0569574df0291ffda99996c1836f76c52232`. For that model, the complete-well validation showed a paired gain of **+0.0288 Curve-PQ** on 24 complete wells. Its first official public score is **0.4454 Curve-PQ**. [Model commit](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/commit/2f1e0569574df0291ffda99996c1836f76c52232)
 
@@ -41,9 +52,9 @@ The hourly monitor found one matching completed entry, recorded Kaggle’s resul
 
 A fresh checkout can reproduce inference with the public checkpoint and both test folders using `python -m research.submit_file --device cuda`, or `--device mps` on Apple silicon. That command writes `runs/submission.csv.zip`. It only generates the file. [Production writer](../research/submit_file.py) · [Input layout](data.md)
 
-## Evidence for the next agent
+## Evidence behind the second entry
 
-The leading candidate uses the published pixel-embedding checkpoint, 300-row graph links and version 5 ranked pruning. The filter removes low-scoring curves while preserving at least 80% of the estimated depth coverage. The official first entry used the earlier color-aware U-Net. [Ranked filter](../research/embedding_filter.py) · [Fitted parameters](../research/embedding_validity.json)
+Entry two used the published pixel-embedding checkpoint, 300-row graph links and version 5 ranked pruning. Later entries replaced the whole-scan graph with the depth-local decoder listed in the table above. The filter removes low-scoring curves while preserving at least 80% of the estimated depth coverage. The official first entry used the earlier color-aware U-Net. [Ranked filter](../research/embedding_filter.py) · [Fitted parameters](../research/embedding_validity.json)
 
 | Check | Paired complete-well result | Interpretation |
 | --- | --- | --- |
@@ -51,9 +62,9 @@ The leading candidate uses the published pixel-embedding checkpoint, 300-row gra
 | 27 public-feature wells excluded from classifier fitting and cutoff selection | Version 4 pruning 0.75556, ranked pruning **0.78305** | Six improved and 21 tied. Each of these wells had a historical project score. |
 | 24-well hosted comparison | Original project decoder 0.43772, raw public embeddings **0.71069** | The learned curve identities accounted for most of this gain. |
 
-The 600-row gap, joint endpoint assignment, adding extra project curves and switching decoders on lightly colored scans did not earn a change to the leading configuration. The study record includes matched, missed and spurious counts alongside paired intervals. [21-well comparison](experiments.md#outside-pool-comparison-of-pruning-and-gap-length) · [27-well confirmation](experiments.md#rank-curve-removals-within-a-depth-coverage-budget) · [Hosted comparison](experiments.md#predeclared-24-well-embedding-comparison) · [Dead ends](dead-ends.md)
+The 600-row gap, joint endpoint assignment, adding extra project curves and switching decoders on lightly colored scans did not earn a change to that configuration. The study record includes matched, missed and spurious counts alongside paired intervals. [21-well comparison](experiments.md#outside-pool-comparison-of-pruning-and-gap-length) · [27-well confirmation](experiments.md#rank-curve-removals-within-a-depth-coverage-budget) · [Hosted comparison](experiments.md#predeclared-24-well-embedding-comparison) · [Dead ends](dead-ends.md)
 
-**Fresh validation completed.** The 24 reserved wells scored **0.44636** with the first-submission model and **0.72400** with ranked pruning. The candidate won 21 of 24 wells. A later 32-well audit leaves 195 batch-12 wells unallocated. [Paired results and error counts](experiments.md#second-entry-and-previously-unused-validation-wells) · [Cohort ledger](validation-cohorts.json)
+**Fresh validation completed.** The 24 reserved wells scored **0.44636** with the first-submission model and **0.72400** with ranked pruning. The candidate won 21 of 24 wells. A later 32-well audit left 195 batch-12 wells unallocated. After the December audits, 35 remain. [Paired results and error counts](experiments.md#second-entry-and-previously-unused-validation-wells) · [Cohort ledger](validation-cohorts.json)
 
 Notebook releases 1–7 preserve the experiments, fitted parameters and official entry. The default quick profile checks execution. Use complete held-out wells to choose model changes. [Notebook](../notebooks/01_curve_pq_benchmark.ipynb) · [Machine-readable history](../research/history.json) · [Public Kaggle benchmark](https://www.kaggle.com/code/moranzavdi/rogii-curve-pq-validation-benchmark)
 
