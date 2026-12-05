@@ -74,4 +74,15 @@ The scorer limits each continuous part independently. The serializer introduces 
 
 ## Reproduce the latest entry
 
+For entry **59390142** (0.7783 public), the local run directory is `runs/convnext-edit-study/`. The deployed recovery policy combines the frozen ConvNeXt v2 archive in `runs/convnext-v2-submission/` with the donor archive in `runs/ink-links-submission/`. The packager uses the test scans, fitted models and deployment settings on the mounted project volume. [Validation and packaging record](convnext-edit-study.md)
+
+| Local artifact | What to verify |
+| --- | --- |
+| `deployment.json` and `models.joblib` | Fitted whole-trace recovery policy used for test predictions. |
+| `package.py` and `archive.json` | Packaging procedure, input digests and output counts. The recovery added 909 traces across 311 wells. |
+| `submission.csv.zip` | SHA-256 `06a0bff9137fb06db7ec0b96a544503beb179c628e7d7b766483f8361d380d4e`. All 1,000 rows were nonempty and 60 IDs had leading zeros. |
+| `submission.json` and `leaderboard.json` | Kaggle's completed entry, public score and timestamped leaderboard snapshot. |
+
+## Reproduce the 0.7535 donor
+
 Entry 59253722 (0.7535) adds centerline voting, continuity-neighbor links and an optical gap join to the depth-local decoder. Its notebook, research scripts and reproduction notes are in the Git-ignored `runs/top-five-research/work/top5/ink-links/` directory. Start with `REPRODUCING.md` there. The scored archive and receipt are in `runs/ink-links-submission/`. The notebook expects the upstream embedding checkpoint above as an input. [False ink and curve identity](false-ink-and-curve-identity.md)

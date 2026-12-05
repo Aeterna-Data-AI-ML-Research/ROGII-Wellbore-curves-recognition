@@ -1,8 +1,16 @@
 # Strategies and next experiments
 
+## Next recovery experiment
+
+Start from the submitted ConvNeXt v2 recovery policy (59390142, **0.7783 public**). Work on the Mac using the 60 calibration wells and the archived 2,175 scored windows. Keep `tier1_80`, `phase2_linker_fit`, `untouched_reserve_117` and the 35 batch-12 lockbox wells sealed. [Deployed policy](convnext-edit-study.md) · [Paired validation protocol](convnext-track-layout.md#paired-validation)
+
+The 19 edits selected by the fixed crossing rule cannot supply the required gain. A next test is to rank alternative fragments within the same crossing windows **before** choosing the winner. Use the existing peer-overlap and lateral-jump checks, and measure whether alternatives recover matches across additional wells. The annotation-informed ceiling for choosing one safe alternative from all eligible options in the tested crossing windows was +0.00467 across 22 wells. This is a retrospective upper bound. The proposed ranking experiment has yet to run. [Candidate pool and ceilings](convnext-exact-crossings.md) · [Why the original winners saturate](convnext-crossing-veto.md)
+
+Freeze the candidate and compare it with both the exact deployed replay (0.780837) and the fold-held-out recovery replay on the same wells. On each reference, require a mean gain of at least +0.002 Curve-PQ, a positive lower bound on the batch-stratified paired 95% interval (20,000 well resamples), at least five improved wells, fewer missed curves, and zero scored windows with increased false traces. Report how many of the original 15 window matches survive and how many distinct wells and donor identities contribute the new recoveries. These calibration wells have been used for model selection. [Gate and sensitivity checks](convnext-crossing-veto.md)
+
 ## False ink and curve identity
 
-Use the higher-scoring official entry (**0.7535**) as the public control. The selected `continuity-neighbor + optical gap join` setting changed Curve-PQ by +0.00608 across the selection checks and +0.00090 on the independent 44 wells. For the next association change, evaluate identifiable flanks at crossings and gaps alongside recovered matches and spurious curves. Use the event counts and sampling criteria in the report to reproduce that diagnostic. [False ink and curve identity](false-ink-and-curve-identity.md)
+The 0.7535 donor’s `continuity-neighbor + optical gap join` setting changed Curve-PQ by +0.00608 across its selection checks and +0.00090 on 44 independent wells. [False ink and curve identity](false-ink-and-curve-identity.md)
 
 <!-- top-five-study -->
 ## December 1 model decisions
@@ -10,7 +18,7 @@ Use the higher-scoring official entry (**0.7535**) as the public control. The se
 When this update was written, the best official entry was centerline voting at 0.7521, rank 76 of 223. Fifth scored 0.8922. The frozen nonlinear pruning model changed Curve-PQ by +0.00362 versus the logistic filter on 40 previously unused wells (paired 95% interval +0.00083 to +0.00643). The separate dual-tracer audit did not qualify either method for submission. The 440-well instance tracer changed Curve-PQ by +0.01814 versus nonlinear pruning on 32 other wells. Centerline voting gained +0.01487 on 44 unused wells across all 11 earlier batches. The missed-curve and spurious-curve components account for 0.27442 points of error in the 32-well audit. Use paired complete scans when evaluating changes to curve identity. [Comparisons and score estimates](top-five-research.md)
 <!-- end top-five-study -->
 
-The highest verified project entry is 59253722 at **0.7535 public Curve-PQ**. Start the next experiment from [where the next gain is likely to come from](false-ink-and-curve-identity.md#where-the-next-gain-is-likely-to-come-from). The sections below preserve the progression from the first U-Net through entry two (0.6818) and the depth-local audit behind entry three. [All scored entries](README.md#false-ink-and-curve-identity)
+The sections below preserve the decisions behind the first U-Net, the 0.6818 embedding entry and the later depth-local decoder. [Scored entries](README.md#scored-entries)
 
 ## First-submission model
 
@@ -37,7 +45,7 @@ The 12 development wells, two groups of 24 sampled-window evaluation wells, 24 c
 3. Freeze the candidate and run both methods over the same complete scans. Give the official scorer the full-well curves. Record the mean paired difference, the 95% interval resampled by well, and counts of improved and worse wells.
 4. Save the commit, checkpoint hash, split IDs, seeds, device, settings and per-well scores. Keep the first public score as a reference for later entries. Use independent local evidence to choose further changes.
 
-## Priorities for the next agent
+## Priorities after the first submission
 
 | Priority | Hypothesis and first test | Evidence for continuing |
 | --- | --- | --- |

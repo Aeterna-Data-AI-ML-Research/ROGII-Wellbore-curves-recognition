@@ -1,5 +1,13 @@
 # Dead ends and conditions for revisiting them
 
+## Recovery limits on the 0.7783 baseline
+
+| Approach | Why it stopped | Evidence needed to revisit |
+| --- | --- | --- |
+| Accept donor lines on image contrast alone | At the 54% optical threshold, 66 proposals missed every annotation. Their median ridge support was 83%, yet their median distance from an annotation was 26.2 px. | Show that the proposed path follows the intended curve among neighboring visible marks. [Donor diagnosis](convnext-consensus.md) |
+| Relax the layout and neighbor cutoffs | The wide-pool ranker with all context gained +0.00159 but added false traces in 44 windows. Its screened layout-only counterpart gained +0.00009 across two wells with zero added false traces. | Identify a decision rule that separates those false proposals from genuine new identities on held-out wells. [Layout study](convnext-track-layout.md) |
+| Continue tuning vetoes on the same 19 crossing winners | One proposal duplicated an already matched curve, one followed an adjacent line and one made a lateral jump. After vetoing them, all 15 recoveries came from four wells. Ten came from one donor identity. Perfect zero-false selection on those winners yields only +0.000395. | Change which fragments can win or which windows contribute. The +0.002 gate is beyond the ceiling of this fixed set. [Three-window audit](convnext-crossing-veto.md) |
+
 ## False ink and curve identity
 
 The learned optical deletion rule removed 0.0554 extra traces per window but lost 0.0681 true matches on the 16-well screen. A blanket increase in the retention threshold to 0.50 on the original graph also lowered mean Curve-PQ. Revisit these approaches only with evidence that the discarded sections are preferentially false positives. [False ink and curve identity](false-ink-and-curve-identity.md)

@@ -1,8 +1,12 @@
 # Project handoff
 
-## False ink and curve identity
+## Current baseline and submission decision
 
-Entry 59253722 scored **0.7535** on public Curve-PQ. The team’s best is **0.7535**, rank **77/234** in the 2026-12-02 snapshot. Fifth place scored 0.8922. The validation ledger has 35 unallocated batch-12 wells. [False ink and curve identity](false-ink-and-curve-identity.md) · [Cohort ledger](validation-cohorts.json)
+**Use entry 59390142, public Curve-PQ 0.7783.** The saved Kaggle snapshot from 5 December 2026 at 13:10 UTC placed the team 89th with fifth at 0.9017, a gap of 0.1234. The deployed policy replays at 0.780837 on the 60 calibration wells. [Scored entry](convnext-edit-study.md) · [Archive and receipt](data.md#reproduce-the-latest-entry)
+
+The latest crossing filter retained all 15 recovered window matches with zero additional false-trace windows. Both baseline comparisons gained +0.000395 across four improved wells. Even perfect selection from the 19 edits falls below the +0.002 and five-well minimums. The filter stayed local. Continue on the Mac with the existing calibration cohort. [Paired results](convnext-crossing-veto.md) · [Next experiment and gate](strategies.md#next-recovery-experiment)
+
+## Scored entries
 
 | Entry | Submission | Public Curve-PQ | Model | Record |
 | --- | ---: | ---: | --- | --- |
@@ -11,9 +15,17 @@ Entry 59253722 scored **0.7535** on public Curve-PQ. The team’s best is **0.75
 | 3 | 59218588 | 0.7369 | Depth-local 6,400-row sections, merge guard, section classifier | [Decoder audit](decoder-research-report.md) |
 | 4 | 59219448 | 0.7404 | Entry 3 with nonlinear section pruning | [Top-five research](top-five-research.md#final-official-scores) |
 | 5 | 59235683 | 0.7521 | Entry 4 with centerline voting | [Centerline voting](top-five-research.md#centerline-voting-follow-up) |
-| 6 | 59253722 | **0.7535** | Entry 5 with continuity-neighbor links and optical gap join | [False ink and curve identity](false-ink-and-curve-identity.md) |
+| 6 | 59253722 | 0.7535 | Entry 5 with continuity-neighbor links and optical gap join | [False ink and curve identity](false-ink-and-curve-identity.md) |
+| 7 | 59322094 | 0.7771 | Standalone ConvNeXt v2 | [Scored ConvNeXt](track-a-b-report.md#official-public-result) |
+| 8 | 59383207 | 0.6426 | Standalone Curve2Former | [Training and scored pilot](phase4a1-submission-report.md) |
+| 9 | 59388180 | 0.7771 | ConvNeXt v2 with Curve2Former filling gaps in existing traces | [Hybrid verification](curve2former-hybrid-report.md) |
+| 10 | 59390142 | **0.7783** | ConvNeXt v2 with selected whole traces from entry 59253722 | [Recovery validation and submission](convnext-edit-study.md) |
 
-Each run's archive and receipt are under the Git-ignored `runs/` directory. The sections below the guide table record entries one and two.
+The compact archive verification (59319834) ended in a parser error and received no score. Run artifacts and receipts are stored under the Git-ignored `runs/` directory on the project volume. [Compact control audit](phase4-gm-fork-audit.md#competition-readback)
+
+## False ink and curve identity
+
+The 0.7535 decoder supplies the donor curves used by entry 59390142. Its December 2 audit records how continuity links and optical gap joining changed curve identity. [Donor model](false-ink-and-curve-identity.md)
 
 <!-- top-five-study -->
 ## December 1 competition update

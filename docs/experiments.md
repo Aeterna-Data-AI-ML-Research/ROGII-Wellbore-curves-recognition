@@ -1,5 +1,19 @@
 # Curve-PQ experiments
 
+## December 5 recovery experiments
+
+The deployed ConvNeXt v2 recovery policy scored **0.7783 on Kaggle** (+0.0012 over standalone ConvNeXt). Its **0.780837** local score uses the final policy fitted on all 60 calibration wells. The original out-of-fold recovery estimate was **0.77911**. Subsequent studies paired each candidate against both the deployed and fold-held-out policies. The table gives deltas against the deployed replay on the same 60 wells and 2,175 windows. [Scored recovery policy](convnext-edit-study.md) · [Control replay](convnext-donor-filter.md)
+
+| Candidate | Paired Δ Curve-PQ | Windows with more false traces | Decision |
+| --- | ---: | ---: | --- |
+| Donor addition at 54% optical support | +0.00162 | 67 | 66 proposals missed every annotation and one duplicated a match. [Donor filtering](convnext-donor-filter.md) |
+| Strict two-decoder consensus | +0.00107 | 1 | Four wells improved. [Consensus validation](convnext-consensus.md) |
+| Track-layout ranker, screened pool | +0.00009 | 0 | Two wells improved. [Layout and neighboring curves](convnext-track-layout.md) |
+| Fixed rule at exact crossings | +0.000355 | 3 | Recovered 15 window matches. [Exact crossings](convnext-exact-crossings.md) |
+| Fixed rule with peer-overlap and width-scaled jump veto | +0.000395 | 0 | Retained all 15 matches across four improved wells. [Veto validation](convnext-crossing-veto.md) |
+
+The last row reached the zero-false ceiling for those 19 edits. Its 95% paired interval was [+0.000021, +0.000989]. The veto thresholds were explored after inspecting the three failures. A leave-one-well-out jump calibration retained 13 of 15 matches with zero additional false traces. None of these follow-ups qualified for submission. [Per-filter comparison](convnext-crossing-veto.md#filter-and-paired-validation)
+
 ## False ink and curve identity
 
 Twelve graph and ink settings and four optical postprocessing settings were screened on 16 complete wells. `continuity-neighbor + optical gap join` scored 0.7535 on Kaggle after a final 44-well tie-break measured an incremental +0.00035 for adding the optical join. A separate prospective 44-well replication measured +0.00090 Curve-PQ (-0.00147 to +0.00315). [False ink and curve identity](false-ink-and-curve-identity.md)
