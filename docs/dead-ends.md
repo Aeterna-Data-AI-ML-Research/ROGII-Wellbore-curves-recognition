@@ -1,5 +1,12 @@
 # Dead ends and conditions for revisiting them
 
+## Recovery limits on the 0.7805 baseline
+
+| Approach | Why it stopped | Evidence needed to revisit |
+| --- | --- | --- |
+| Trace new curves from automatic anchors after global overlap screening | Only 4 of 45 audited misses with an eligible raw Query retained one after screening. The precision tracer gained four net matches but added 14 false traces and lost 0.000157 Curve-PQ on calib_60. | Preserve separate raw paths when ink supports two crossing branches. Measure how many eligible candidates each filter discards. [Assignment and anchor study](joint-anchor-tracing.md) |
+| Pick one crossing edit per window from the restricted guide pool | The trained selector gained +0.001510 with four added false traces. Three of the four additions competed for an already matched annotation. Label-assisted one-edit selection with zero added false traces reached +0.004803, below the +0.005 gate. | Expand the candidate pool and test joint selection against incumbent identities on training wells before freezing a new policy. [Crossing-guide validation](crossing-guide-recovery.md) |
+
 ## Recovery limits on the 0.7783 baseline
 
 | Approach | Why it stopped | Evidence needed to revisit |
@@ -54,3 +61,9 @@ The RGB ridge test added 6 physically supported curves on 24 confirmation wells.
 ## Routing section pruning by scan dimensions and compression
 
 The ridge model enabled pruning on every evaluation well across three comparisons. It gained zero over the fixed policy. Perfect hindsight could add at most 0.00570 on the 32-well replay. [Design and measured ceiling](decoder-research-report.md)
+
+## Well-level routing between ConvNeXt v2 and HRNet-W32
+
+| Approach | Why it stopped | Evidence needed to revisit |
+| --- | --- | --- |
+| Pick ConvNeXt v2 or HRNet-W32 per well with a label-free rule | Label-chosen best-of-two over the deployed replay is +0.01007 (0.78084 to 0.79091), but HRNet wins by more than 0.02 on 9 of 60 wells and loses by more than 0.02 on 22, and five wells carry 0.00666 of the gain. A label-free router has to find the 9 while avoiding the 22. Both models are below 0.60 on the same 14 wells. | A per-well predictor with held-out AUROC well above 0.7 for "HRNet wins by more than 0.02" on at least 20 wells, or evidence of complementarity from pixel-level fusion. [Phase 0 and 1](untested-levers-phase0-1.md) |

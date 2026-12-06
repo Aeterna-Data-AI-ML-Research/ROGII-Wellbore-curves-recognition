@@ -2,9 +2,9 @@
 
 ## Current baseline and submission decision
 
-**Use entry 59390142, public Curve-PQ 0.7783.** The saved Kaggle snapshot from 5 December 2026 at 13:10 UTC placed the team 89th with fifth at 0.9017, a gap of 0.1234. The deployed policy replays at 0.780837 on the 60 calibration wells. [Scored entry](convnext-edit-study.md) · [Archive and receipt](data.md#reproduce-the-latest-entry)
+**Use entry 59453002, public Curve-PQ 0.7805.** Kaggle reported the completed score on 6 December 2026. Its physical replay scores 0.782839 on calib_60 and 0.803427 on the other 55 wells. Entry 59390142 at 0.7783 remains the control for the earlier recovery studies. [Scored entry](convnext-missing-curves.md) · [Archive and reproduction](data.md#reproduce-the-latest-entry) · [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
-The latest crossing filter retained all 15 recovered window matches with zero additional false-trace windows. Both baseline comparisons gained +0.000395 across four improved wells. Even perfect selection from the 19 edits falls below the +0.002 and five-well minimums. The filter stayed local. Continue on the Mac with the existing calibration cohort. [Paired results](convnext-crossing-veto.md) · [Next experiment and gate](strategies.md#next-recovery-experiment)
+The crossing-guide replay scored **0.784349** on calib_60 and **0.804148** on the other 55 wells. The gains were +0.001510 and +0.000722, with four and three added false traces, respectively. All nine protected matches and the earlier recovered curve survived. The candidate missed the +0.005 and zero-added-false-traces gate and stayed local. [Crossing-guide validation](crossing-guide-recovery.md) · [Research strategy](strategies.md#next-recovery-experiment)
 
 ## Scored entries
 
@@ -19,7 +19,8 @@ The latest crossing filter retained all 15 recovered window matches with zero ad
 | 7 | 59322094 | 0.7771 | Standalone ConvNeXt v2 | [Scored ConvNeXt](track-a-b-report.md#official-public-result) |
 | 8 | 59383207 | 0.6426 | Standalone Curve2Former | [Training and scored pilot](phase4a1-submission-report.md) |
 | 9 | 59388180 | 0.7771 | ConvNeXt v2 with Curve2Former filling gaps in existing traces | [Hybrid verification](curve2former-hybrid-report.md) |
-| 10 | 59390142 | **0.7783** | ConvNeXt v2 with selected whole traces from entry 59253722 | [Recovery validation and submission](convnext-edit-study.md) |
+| 10 | 59390142 | 0.7783 | ConvNeXt v2 with selected whole traces from entry 59253722 | [Recovery validation and submission](convnext-edit-study.md) |
+| 11 | 59453002 | **0.7805** | ConvNeXt v2 with Curve2Former same-track fragment merges | [Fragment merge and scoring](convnext-missing-curves.md) |
 
 The compact archive verification (59319834) ended in a parser error and received no score. Run artifacts and receipts are stored under the Git-ignored `runs/` directory on the project volume. [Compact control audit](phase4-gm-fork-audit.md#competition-readback)
 
@@ -44,6 +45,7 @@ The first leaderboard entry uses the published U-Net and the color-aware decoder
 | [Dead ends](dead-ends.md) | Rejected variants, their controls and the evidence needed to revisit them. |
 | [Data and setup](data.md) | Inputs, environment, checkpoint retrieval and the original benchmark. |
 | [Experiment log](experiments.md) | Detailed tables, paired intervals and commands for reproducing each study. |
+| [Untested levers, Phase 0 and 1](untested-levers-phase0-1.md) | Public score of 59453002 (0.7805), parity, Metal GPU timing, test archive format audit, image-mode weights and the first ceilings. |
 
 ## First leaderboard entry
 

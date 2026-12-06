@@ -1,8 +1,8 @@
 # ROGII Wellbore Curve Tracing
 
-This project traces individual curves on scanned well logs. Its best recorded Kaggle entry is **0.7783 public Curve-PQ** (59390142). It keeps the ConvNeXt v2 predictions and adds selected curves from an earlier decoder. The 5 December 2026, 13:10 UTC snapshot placed the team 89th, 0.1234 behind fifth place. [Scored experiment](docs/convnext-edit-study.md) · [Competition overview](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/overview)
+This project traces individual curves on scanned well logs. The current Kaggle baseline is **0.7805 public Curve-PQ** (59453002), a gain of 0.0022 over entry 59390142. The update uses Curve2Former to group ConvNeXt fragments that follow the same track. [Scored experiment](docs/convnext-missing-curves.md) · [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
-The latest Mac validation kept all 15 recovered window matches and eliminated all three added false traces. The gain was +0.000395 across four improved wells, below the submission gate. Entry 59390142 remains the baseline. [Crossing filter results](docs/convnext-crossing-veto.md)
+The latest Mac study retained distinct raw Curve2Former paths at crossings. It gained **+0.001510** on calib_60 and **+0.000722** on the other 55 wells. It preserved all nine protected matches and the earlier recovered curve. Four added false traces and a gain below +0.005 kept the candidate local. [Crossing-guide validation](docs/crossing-guide-recovery.md)
 
 Start with the [project handoff and submission status](docs/README.md). The [contest guide](docs/competition.md), [strategies](docs/strategies.md) and [dead ends](docs/dead-ends.md) explain the rules, what to run and what previous experiments ruled out. Setup and reproduction commands are in the [data guide](docs/data.md) and [experiment log](docs/experiments.md).
 

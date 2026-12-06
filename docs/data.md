@@ -74,6 +74,17 @@ The scorer limits each continuous part independently. The serializer introduces 
 
 ## Reproduce the latest entry
 
+Entry **59453002** (0.7805 public) groups ConvNeXt fragments that follow one Curve2Former track. Its Mac packaging directory is `runs/convnext-missing-curves/query-id-links/test-candidate/`. Use `export_test.py` and `check_archive.py` in the parent directory with the pinned source archives on the mounted project volume. [Validation and packaging record](convnext-missing-curves.md)
+
+| Local artifact | What to verify |
+| --- | --- |
+| `submission.csv.zip` | SHA-256 `ad6da8685c833bc0e6e7fc2951c631e18e1438f3bb3f57a80a19227732548097`. All 1,000 rows were nonempty, in sample submission order, and 60 IDs retained leading zeros. |
+| `archive-validation.json` | Official parser and archive checks for all 1,000 wells. |
+| `official-submission.json` | Initial registration receipt. The completed 0.7805 score was verified in Kaggle submission history. |
+| `runs/missed-ink-recovery/control.json` | Physical control reconstruction for the 60 calibration wells, pinned to the submitted archive digest. |
+
+## Reproduce the 0.7783 entry
+
 For entry **59390142** (0.7783 public), the local run directory is `runs/convnext-edit-study/`. The deployed recovery policy combines the frozen ConvNeXt v2 archive in `runs/convnext-v2-submission/` with the donor archive in `runs/ink-links-submission/`. The packager uses the test scans, fitted models and deployment settings on the mounted project volume. [Validation and packaging record](convnext-edit-study.md)
 
 | Local artifact | What to verify |

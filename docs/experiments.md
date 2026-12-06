@@ -1,5 +1,17 @@
 # Curve-PQ experiments
 
+## December 6 recovery experiments
+
+Entry 59453002 scored **0.7805 public Curve-PQ** after same-track fragment merges. The three follow-ups used its physical replay as a control on 60 wells and 2,175 scoring windows. The control scored 0.782839 on calib_60 and 0.803427 on the other 55, which exclude the five crowded diagnostic wells. Each follow-up preserved the nine protected matches and the earlier recovered curve. [Scored merge](convnext-missing-curves.md) · [Control reconstruction](missed-ink-recovery.md)
+
+| Follow-up | Calib_60 gain | Other 55 gain | Added false traces on calib_60 | Result |
+| --- | ---: | ---: | ---: | --- |
+| Foreground recovery | +0.000000 | +0.000000 | 0 | No foreground-dependent candidate passed the filters. [Missed-ink audit](missed-ink-recovery.md) |
+| Joint tracing, precision | -0.000157 | -0.000184 | 14 | Added four net matches and lowered Curve-PQ. [Assignment and anchor study](joint-anchor-tracing.md) |
+| Distinct raw crossing guides, trained selector | +0.001510 | +0.000722 | 4 | Added 89 net matches, including 41 on the other 55, and missed both submission requirements. [Crossing-guide validation](crossing-guide-recovery.md) |
+
+For the trained crossing selector, the paired 95% interval was [+0.000533, +0.002636] on calib_60 and [+0.000037, +0.001606] on the other 55. No follow-up cleared the +0.005 gate with zero added false traces. [Per-policy results](crossing-guide-recovery.md#paired-mac-replay)
+
 ## December 5 recovery experiments
 
 The deployed ConvNeXt v2 recovery policy scored **0.7783 on Kaggle** (+0.0012 over standalone ConvNeXt). Its **0.780837** local score uses the final policy fitted on all 60 calibration wells. The original out-of-fold recovery estimate was **0.77911**. Subsequent studies paired each candidate against both the deployed and fold-held-out policies. The table gives deltas against the deployed replay on the same 60 wells and 2,175 windows. [Scored recovery policy](convnext-edit-study.md) · [Control replay](convnext-donor-filter.md)
@@ -488,3 +500,7 @@ Widening the touching-component embedding distance from 1.2 to 1.6 gained 0.0036
 Across 984 official windows, the second model missed 2,312 annotated curve appearances. Of these, 1,741 had a qualifying pair that lost the one-to-one assignment. For 174 others, retained predictions covered at least 80% of the sampled annotation, but no individual curve met the pair threshold. For 323, the raw foreground covered at least 80% while retained curves fell below that level. The remaining 74 had less than 80% coverage in both. Distances were measured at every eighth official annotation sample with the scorer's four-pixel tolerance. These are appearance counts, so a long curve can occur in several windows. Among the 21 wells with misses, the mean per-well fraction that had an eligible competing prediction was 42.4%. The appearance-weighted fraction was 75.3%. The contrast shows why this diagnosis must also be checked well by well.
 
 A frozen RGB follow-up looked for two sustained, distinct optical ridges next to a retained track, each with detector support. Selection added 8 curves across 21 wells and changed Curve-PQ by +0.00008 (95% interval -0.00006 to +0.00031). Confirmation added 6 curves across 24 wells and changed Curve-PQ by -0.00021 (95% interval -0.00061 to +0.00000).
+
+## Untested levers study, Phase 0 and 1
+
+Parity of stored replay scores: 59390142 at 0.7808371795 (difference 1.8e-07 from 0.780837) and 59453002 at 0.7828392028 (difference 1.1e-16). Device benchmark on well `01889e1d` (38.1 MP): MPS fp32 0.78 s per tile and 33.98 s per well (0.893 s per MP), CPU fp32 14.52 s per tile, MPS bf16 flips 159 selected pixels. Test archive header audit: 1,000 wells, 192 bilevel, 184 palette, 51 RGBA, 4 grayscale, 78 wider than 2,048 px. Routing ceiling: +0.01007 with labels, concentrated in five wells. Commands and files are listed in [untested-levers-phase0-1.md](untested-levers-phase0-1.md).

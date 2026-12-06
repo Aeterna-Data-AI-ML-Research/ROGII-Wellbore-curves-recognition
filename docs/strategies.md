@@ -2,6 +2,18 @@
 
 ## Next recovery experiment
 
+Use the physical replay of entry **59453002** (0.7805 public) as the Mac control. Keep all nine protected matches, the earlier recovered curve and the locked scoring windows. Compare complete wells with the official metric on calib_60 and report the other 55 separately. Fit and freeze decisions on original training wells. Keep `tier1_80`, `phase2_linker_fit`, `untouched_reserve_117` and the batch-12 lockbox sealed. Submit only at **+0.005 Curve-PQ or more with zero added false traces** on calib_60. [Control reconstruction](missed-ink-recovery.md) · [Latest paired validation](crossing-guide-recovery.md)
+
+Prioritize wider raw Query coverage and joint selection of distinct paths against incumbent curves. The crossing screen lifted eligible-guide retention from 4 to 26 of 45 recoverable audited misses. Within the admitted pool, annotation-assisted selection of one edit per window gained +0.004803 with zero added false traces and all incumbent matches retained. The broader raw Query diagnostic on the same routed windows gained +0.017042. The admitted pool and single-edit limit fell short of +0.005 even with annotations. [Crossing-screen diagnostics](crossing-guide-recovery.md#replay-of-the-51-previously-audited-misses) · [Raw Query diagnostic](joint-anchor-tracing.md#automatic-anchors-and-paired-validation)
+
+Mine training-well examples where a high-confidence Query competes for an already-covered annotation, especially at crossings and across parallel lines. Include unsupported paths as negatives. Test candidate additions and replacements together so that a stronger Query can improve a covered identity without leaving a duplicate. Use the available raw paths to assess coverage before comparing selectors. [False-trace attribution](crossing-guide-recovery.md#false-trace-attribution)
+
+### Earlier decoder routing study
+
+A Mac CPU routing experiment gained **+0.02635** against entry 59390142's calibration replay and increased false traces in 366 windows. Five historically crowded wells accounted for 89.9% of the gain. This motivated training a verifier on model-generated proposals from training wells, including parallel lines and duplicates. [Router results and per-query verification](decoder-routing.md)
+
+### Earlier crossing proposal
+
 Start from the submitted ConvNeXt v2 recovery policy (59390142, **0.7783 public**). Work on the Mac using the 60 calibration wells and the archived 2,175 scored windows. Keep `tier1_80`, `phase2_linker_fit`, `untouched_reserve_117` and the 35 batch-12 lockbox wells sealed. [Deployed policy](convnext-edit-study.md) · [Paired validation protocol](convnext-track-layout.md#paired-validation)
 
 The 19 edits selected by the fixed crossing rule cannot supply the required gain. A next test is to rank alternative fragments within the same crossing windows **before** choosing the winner. Use the existing peer-overlap and lateral-jump checks, and measure whether alternatives recover matches across additional wells. The annotation-informed ceiling for choosing one safe alternative from all eligible options in the tested crossing windows was +0.00467 across 22 wells. This is a retrospective upper bound. The proposed ranking experiment has yet to run. [Candidate pool and ceilings](convnext-exact-crossings.md) · [Why the original winners saturate](convnext-crossing-veto.md)
@@ -94,3 +106,7 @@ For the next association experiment, sample pairs of distinct, closely spaced an
 ## Fresh depth-local decoder audit
 
 Kaggle scored this frozen candidate as entry 59218588 at **0.7369** public Curve-PQ, above the 0.7139 local estimate. The 16 audit IDs are exposed. The ledger now has 35 unallocated batch-12 wells. [Full paired results and estimate](decoder-research-report.md) · [Cohort ledger](validation-cohorts.json)
+
+## Untested levers, Phase 0 and 1 (6 Dec 2026)
+
+Entry 59453002 scored 0.7805 public, matching its +0.0020 replay gain. The test archive is much larger than the calibration wells (98,122 MP in total, median 61.5 MP, 37.6% non-RGB scans), so local ConvNeXt v2 inference on all test wells is about 24 hours on the Metal GPU. Image-mode importance weights for `calib_60` have an effective sample size of 38.3. Well-level routing to HRNet-W32 is rejected; pixel-level fusion of the two models remains the one new lever with infrastructure and no recorded test. [Study](untested-levers-phase0-1.md)
