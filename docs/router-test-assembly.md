@@ -140,3 +140,17 @@ You authorized opening the three sealed evaluation cohorts for confirmation (bat
 | `untouched_reserve_117` | 117 | 0 / 117 | All 117 TIFFs downloading from Kaggle |
 
 Router confirmation still needs ConvNeXt-side base polylines on those wells (the public archive used 59453002 as base). No new test archive and no further Kaggle upload from this unsealing yet.
+
+## Path to 0.8001 (7 Dec evening, Codex-gated)
+
+Goal +0.0023 public from 0.7978. Three tracks consulted with Codex (`runs/untested-levers-2026-12/codex-consult/`) before each step:
+
+| Track | Verdict | Evidence |
+| --- | --- | --- |
+| 1 Residual stack of oracle-veto / wide-query on router-base windows | **STOP** | Residual +0.000228 / +0.000005 vs gate +0.0035; oracle ceiling +0.000628 |
+| 2 Additive router band [0.02,0.03) with well mean ≥ 0.13 (preserve probe) | **STOP** | Only **1** new test window on 1 well; cannot deliver +0.0023 |
+| 3 Non-RGB best-of (59453002 / bare ConvNeXt / legacy) ceiling | **STOP** | Test-mix oracle feasibility **+0.00134** < +0.0023; fixed-per-mode expert negative |
+| Recurring zero-match failure → legacy selector | **STOP** | Slice 9 wells / 52 windows; legacy expert ceiling +0.00384 on flagged windows; calib LOWO depth-2 falsifier **+0.000879** eq60 (fail +0.0035; max share 0.80). [Falsifier](../runs/untested-levers-2026-12/codex-consult/failures-legacy-selector-falsifier.json) |
+| Ensemble CN-graph expert (fields/ensemble) | **STOP selector** | Window oracle **+0.01092** eq60 vs ungated 59474961 (gates clear); LOWO pred-only depth-2 stitched falsifier **−0.00279**. Ink-uncovered alone anti-correlated. [Ceiling](../runs/untested-levers-2026-12/codex-consult/cn-graph-expert/ceiling.json) |
+
+No Kaggle upload. Sealed C2F stays paused at 27/80 `tier1_80`. Empty wells `63fae5bf` / `d0ea76a6` remain parked.
