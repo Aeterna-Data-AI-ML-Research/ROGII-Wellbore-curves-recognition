@@ -1,6 +1,6 @@
 # ROGII Wellbore Curve Tracing
 
-This project traces individual curves on scanned well logs. The current Kaggle baseline is **0.7805 public Curve-PQ** (59453002), a gain of 0.0022 over entry 59390142. The update uses Curve2Former to group ConvNeXt fragments that follow the same track. [Scored experiment](docs/convnext-missing-curves.md) · [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
+This project traces individual curves on scanned well logs. The current Kaggle baseline is **0.7978 public Curve-PQ** (59474961), a gain of 0.0173 over entry 59453002 (0.7805). A crowding router selects Curve2Former curves in 15% of the 1,600-row windows (122 of 1,000 wells) and keeps the ConvNeXt entry elsewhere. [Router build and result](docs/router-test-assembly.md) · [Previous entry](docs/convnext-missing-curves.md) · [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
 The latest Mac study retained distinct raw Curve2Former paths at crossings. It gained **+0.001510** on calib_60 and **+0.000722** on the other 55 wells. It preserved all nine protected matches and the earlier recovered curve. Four added false traces and a gain below +0.005 kept the candidate local. [Crossing-guide validation](docs/crossing-guide-recovery.md)
 

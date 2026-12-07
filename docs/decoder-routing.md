@@ -1,5 +1,7 @@
 # Decoder selection and curve verification on crowded well logs
 
+*Follow-up, 7 December 2026: a reduced version of this router was rebuilt for the test set, submitted as 59474961 (0.7978) and 59476717 (0.7963), then replayed end to end on Metal Curve2Former calibration polylines. See [router-test-assembly.md](router-test-assembly.md).*
+
 **6 December 2026.** On the Mac, a model that estimated the number of curves in a scan window and selected a decoder increased the 60-well replay from **0.780837 to 0.807192**. The paired gain was **+0.02635** (95% well-bootstrap interval **+0.00284 to +0.05141**). It recovered **2,215 net window matches** but increased the false-trace count in **366 of 2,175 windows**. The submission gate failed. Kaggle entry **59390142**, public **0.7783**, remains the baseline. [Scored baseline](convnext-edit-study.md)
 
 ## What changed

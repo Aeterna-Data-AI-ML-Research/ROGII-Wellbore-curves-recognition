@@ -1,5 +1,13 @@
 # Curve-PQ experiments
 
+## December 7 router probe
+
+Entry 59474961 (0.7978 public) submitted the reduced crowding router: 59453002 curves plus Curve2Former curves in 5,939 of 39,259 test windows, 122 wells. Calibration had predicted +0.027 (five-well folds) and +0.032 (batch folds); the public gain was +0.0173. [Build, checks and result](router-test-assembly.md)
+
+Entry 59476717 (0.7963 public) gated the router to RGB/RGBA scans and wells with mean predicted gain at least 0.124 (80 wells). It scored 0.0015 below the ungated probe, so the 42 removed wells added +0.0015 public. Curve2Former is worse than the deployed entry on all 7 non-RGB calibration wells. [Details](router-test-assembly.md#guarded-variant-7-december-2026-entry-59476717)
+
+Metal Curve2Former polylines for all 60 `calib_60` wells match the stored CUDA run (mean |dPQ| 0.0016). End-to-end labelled router replay against the physical 59453002 base: ungated +0.02627 (8 wins / 2 losses), gated τ=0.124 +0.03240 (8 / 0, optimistic). Label-assisted removal of unmatched Curve2Former curves inside router windows adds at most +0.0050; rejected as a primary lever. Sealed-cohort unsealing of `tier1_80`, `phase2_linker_fit` and `untouched_reserve_117` started the same day. [Replay and ceiling](router-test-assembly.md#local-curve2former-replay-and-cleanup-ceiling-dec-7)
+
 ## December 6 recovery experiments
 
 Entry 59453002 scored **0.7805 public Curve-PQ** after same-track fragment merges. The three follow-ups used its physical replay as a control on 60 wells and 2,175 scoring windows. The control scored 0.782839 on calib_60 and 0.803427 on the other 55, which exclude the five crowded diagnostic wells. Each follow-up preserved the nine protected matches and the earlier recovered curve. [Scored merge](convnext-missing-curves.md) · [Control reconstruction](missed-ink-recovery.md)

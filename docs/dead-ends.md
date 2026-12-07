@@ -67,3 +67,15 @@ The ridge model enabled pruning on every evaluation well across three comparison
 | Approach | Why it stopped | Evidence needed to revisit |
 | --- | --- | --- |
 | Pick ConvNeXt v2 or HRNet-W32 per well with a label-free rule | Label-chosen best-of-two over the deployed replay is +0.01007 (0.78084 to 0.79091), but HRNet wins by more than 0.02 on 9 of 60 wells and loses by more than 0.02 on 22, and five wells carry 0.00666 of the gain. A label-free router has to find the 9 while avoiding the 22. Both models are below 0.60 on the same 14 wells. | A per-well predictor with held-out AUROC well above 0.7 for "HRNet wins by more than 0.02" on at least 20 wells, or evidence of complementarity from pixel-level fusion. [Phase 0 and 1](untested-levers-phase0-1.md) |
+
+## Pixel-level ConvNeXt v2 plus HRNet-W32 fusion
+
+| Approach | Why it stopped | Evidence needed to revisit |
+| --- | --- | --- |
+| Blend ConvNeXt and HRNet foreground logits and concatenate embeddings before the frozen graph decoder | On `calib_60` the best of six pre-declared grid cells scored 0.771375 out of fold against 0.767030 for ConvNeXt alone (+0.00435, CI [-0.0086, +0.0182]). Five wells carry 59% of the gain; without them the mean is -0.0059. Test-time cost is 40 to 100 hours of local compute. | A fused variant at least +0.01 over ConvNeXt alone that holds after removing the top five wells, or a model that is stronger than both on the 14 wells where both score below 0.60. [Phase 0 and 1](untested-levers-phase0-1.md) |
+
+## Per-trace cleanup inside router windows
+
+| Approach | Why it stopped | Evidence needed to revisit |
+| --- | --- | --- |
+| Remove unmatched Curve2Former curves inside router-chosen windows | Label-assisted ceiling over `calib_60` lifts the gated router from +0.03196 to +0.03697 (+0.0050). 511 of 5,247 Curve2Former curves in those windows are unmatched. A real verifier would capture only a fraction and can delete true curves. Remaining headroom is mostly mislocated or merged curves, not false extras. Codex recovery-edit/veto overlaps the same wells (92% of its gain) and does not stack with the router. | A deployable per-curve rule that recovers most of the +0.005 ceiling with zero added misses on held-out wells, or a fix for mislocated/merged traces instead. [Router replay](router-test-assembly.md#local-curve2former-replay-and-cleanup-ceiling-dec-7) |

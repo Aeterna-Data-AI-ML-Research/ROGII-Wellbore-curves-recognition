@@ -7,7 +7,7 @@ Mac-only (CPU plus Metal GPU), `calib_60` only, no upload, no spend, no sealed c
 - **Entry 59453002 scored 0.7805 public** (Kaggle history read-only, saved in `runs/untested-levers-2026-12/submission-history.json`). Its replay gain over 59390142 was +0.002002 and the public gain was +0.0022, so direction and size agree. Replay-to-public pairs are in `runs/untested-levers-2026-12/lb-pairs.json`. One caution from that file: the step from the frozen standalone (59322094) to 59390142 gained +0.0069 in replay and +0.0012 public, so calibration gains can overstate public gains.
 - **Parity gate passes at the stored-score level.** It does not pass at the polyline level, which cannot be checked locally.
 - **Local Metal GPU works and is fast enough for calibration-scale work, not obviously for two-model test inference.**
-- **Lever E (ConvNeXt v2 plus HRNet-W32) as well-level routing: no-go.** Pixel-level fusion is not yet measured.
+- **Lever E (ConvNeXt v2 plus HRNet-W32) as well-level routing: no-go.** Pixel-level fusion was measured and is also no-go (see the fusion section below).
 - **Lever R (output geometry): not measurable locally, not built.**
 - **Lever L3: a wide-scan gap exists but rests on 5 wells and its mechanism is untested. Not built.**
 
@@ -69,18 +69,24 @@ Effective sample size 38.3 (floor 30). The image-mode weighted replay of the dep
 ## Phase 1 ceilings
 
 - **E as well-level routing.** Deployed replay 0.78084, HRNet out-of-fold 0.76262, label-chosen best-of-two 0.79091 (+0.01007). HRNet wins by more than 0.02 on 9 wells and loses by more than 0.02 on 22. Five wells carry 0.00666 of the 0.01007. A label-free router would have to find those 9 wells while avoiding the 22 harmful ones, and the router experiments in [decoder-routing.md](decoder-routing.md) failed in the same way. Verdict: no-go; recorded in [dead-ends.md](dead-ends.md).
-- **E as pixel-level fusion.** Not measured. Phase 3 scaffolding exists (`Cache` with an ensemble mode in `/Users/mz/Documents/Codex/2026-11-30/can/work/phase3/phase3_calibrate.py`, fed by `cache_ensemble` in `phase3_infer.py`), and no result for it appears anywhere in the docs. It needs ConvNeXt fields regenerated for 60 wells (about 40 minutes on MPS) and HRNet embeddings at the ConvNeXt-selected pixels. It then needs the graph grid rerun, and at test time both models on all 1,000 wells.
+- **E as pixel-level fusion.** Measured later the same day: +0.00435 over ConvNeXt alone, CI crossing zero, five wells carry 59% (section below). The Phase 3 scaffolding exists (`Cache` with an ensemble mode in `/Users/mz/Documents/Codex/2026-11-30/can/work/phase3/phase3_calibrate.py`, fed by `cache_ensemble` in `phase3_infer.py`), and had no recorded result before this measurement.
 - **R (geometry).** The deployed replay loses 0.0404 Curve-PQ to F below 1 among matched pairs (median per-well mean matched F 0.962, 10th percentile 0.863, 18 wells below 0.90). That is an upper bound for any smoothing or trimming. The planned bar needs per-pair F values for the deployed predictions, which are not stored locally. Not built.
 - **L3 (wide scans).** The five wells above 2,048 px average 0.6832 against 0.7897 for the other 55 (gap 0.1065). True curves per window are similar (4.39 vs 4.48). A linear fit of per-well Curve-PQ on true curves per window and a wide indicator gives a wide effect of -0.110, but three of the five wells drive it (0.509, 0.566, 0.479; the other two score 0.976 and 0.886). With 5 wells this cannot establish a width effect, and deployed inference already tiles at native resolution with a 64 px halo, so a track-aligned strip variant has no obvious mechanism without retraining. Not built.
 
-## Fusion ceiling measurement (in progress, 7 Dec 2026)
+## Fusion ceiling measurement (completed, 7 Dec 2026): no-go
 
-You approved measuring pixel-level fusion on `calib_60`. Setup: a staging view at `/Users/mz/rogii-e1` (source copied from the original work directory, data symlinked), `runs/untested-levers-2026-12/e1_cache.py` (Metal fp32 port of the Phase 3 ensemble cache) and `e1_eval.py` (same decoder and section folds for three conditions).
+You approved measuring pixel-level fusion on `calib_60`. Setup: a staging view at `/Users/mz/rogii-e1` (source copied from the original work directory, data symlinked), `runs/untested-levers-2026-12/e1_cache.py` (Metal fp32 port of the Phase 3 ensemble cache) and `e1_eval.py` (same decoder and section folds for all three conditions). Results are in `runs/untested-levers-2026-12/e1-validation/`.
 
-- Decoder and section path parity: HRNet alone through this pipeline scored **0.762581** out of fold against the recorded 0.762619 (difference 3.8e-05, section cutoff 0.3).
-- Calibration scans total 5,938 MP (mean 99 MP, same scale as the test set), so building the ConvNeXt plus HRNet-embedding cache takes about 2.5 to 5 hours on this Mac.
-- Chained jobs after the cache: ConvNeXt alone (expect about 0.765), then fusion with a pre-declared grid (foreground weight 0.35, 0.5, 0.65; embedding weight 0.5; threshold 112; scale 1.15 and 1.45). Results will be written to `runs/untested-levers-2026-12/e1-validation/` (`cn-result.json`, `fuse-grid.json`, `fuse-result.json`); the chain log is `/tmp/e1-chain.log`.
-- Runtime warning for any test-time use: the cache costs about 1.5 to 3.6 s per megapixel (the slow end under CPU contention), so two-model inference on the 98,122 MP test archive would be about 40 to 100 hours on this Mac before decoding.
+| Condition (same decoder, same section folds) | Out-of-fold Curve-PQ |
+| --- | --- |
+| HRNet-W32 alone (recorded 0.762619) | 0.762581 |
+| ConvNeXt v2 alone, regenerated on this Mac | 0.767030 (recorded 0.76509; +0.0019 from fresh fields and fp32 Metal) |
+| Fusion: foreground weight 0.65, embedding weight 0.5, scale 1.45, threshold 112 | **0.771375** |
+
+- Fusion minus ConvNeXt alone: **+0.00435**, well-level 95% bootstrap CI [-0.0086, +0.0182], 26 wells better and 23 worse (±0.001).
+- Five wells carry 59% of the positive gain (c3fd7c55 +0.209, e0ad880c +0.185, a9cb5ac1 +0.068, 72836494 +0.064, e11aadc1 +0.062). Without them the mean change is **-0.0059**. The worst wells lose 0.089, 0.132 and 0.154.
+- The fusion setting was chosen from a six-cell grid on the same 60 wells, so +0.00435 is optimistic. The pre-declared bar was +0.01 and not concentrated in five wells. It fails both.
+- Test-time cost would have been 40 to 100 hours of local compute for a gain that does not clear zero. **Verdict: no-go.** Recorded in [dead-ends.md](dead-ends.md). No rented GPU or sealed cohort was used.
 
 ## Reproduction
 
