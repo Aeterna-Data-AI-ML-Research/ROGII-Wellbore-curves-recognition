@@ -1,0 +1,33 @@
+{
+  "train": 5018,
+  "verified": 2305,
+  "missing": 2713,
+  "missing_batches": {
+    "b01": 185,
+    "b02": 249,
+    "b03": 258,
+    "b04": 247,
+    "b05": 258,
+    "b06": 249,
+    "b07": 253,
+    "b08": 253,
+    "b09": 256,
+    "b10": 250,
+    "b11": 255
+  },
+  "phase4a_1232": 1232,
+  "pilot": [
+    "18236aad"
+  ],
+  "pool_unseen_by_4a_decoder": 1072,
+  "volume_check_local": {
+    "volume": "frdqygv5fj",
+    "nominal_bytes": 90000000000,
+    "used_apparent": 56977769820,
+    "shard_bytes": 1916941236,
+    "free_after_estimate": 31105288944,
+    "utc": "2026-12-05T04:43:34.254289+00:00"
+  },
+  "frdqygv5fj_mounted": false,
+  "note": "Local Mac inventory only; frdqygv5fj not mounted here. Missing 2713 not found in local data zips."
+}

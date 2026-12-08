@@ -1,0 +1,7 @@
+{
+  "stage": "stage3",
+  "status": "HALTED",
+  "reason": "stage1_matched_budget_failed",
+  "kill_gates_ready": true,
+  "note": "train.py kill gates wired to baseline_4a_internal_dev_32.json; not launched"
+}

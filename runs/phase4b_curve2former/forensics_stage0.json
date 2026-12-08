@@ -1,0 +1,107 @@
+{
+  "phase4a_extras": {
+    "all60": 2.54166,
+    "small_bottom5": 9.45929,
+    "dense_ex5": 6.294819822768868
+  },
+  "phase4a_crowded5_pq": 0.82976,
+  "nms_calib": {
+    "promoted": false,
+    "mean_delta_pq": -0.14914404934003062,
+    "mean_delta_matched": -1.0866238478570083
+  },
+  "inventory": {
+    "train": 5018,
+    "verified": 2305,
+    "missing": 2713,
+    "missing_batches": {
+      "b01": 185,
+      "b02": 249,
+      "b03": 258,
+      "b04": 247,
+      "b05": 258,
+      "b06": 249,
+      "b07": 253,
+      "b08": 253,
+      "b09": 256,
+      "b10": 250,
+      "b11": 255
+    },
+    "phase4a_1232": 1232,
+    "pilot": [
+      "18236aad"
+    ],
+    "pool_unseen_by_4a_decoder": 1072,
+    "volume_check_local": {
+      "volume": "frdqygv5fj",
+      "nominal_bytes": 90000000000,
+      "used_apparent": 56977769820,
+      "shard_bytes": 1916941236,
+      "free_after_estimate": 31105288944,
+      "utc": "2026-12-05T04:43:34.254289+00:00"
+    },
+    "frdqygv5fj_mounted": false,
+    "note": "Local Mac inventory only; frdqygv5fj not mounted here. Missing 2713 not found in local data zips."
+  },
+  "internal_dev_composition": {
+    "emptyish": 0,
+    "emptyish_note": "No 0-curve windows exist in verified\\(phase4a_1232\u222apilot) pool; empty-zone requirement unsatisfiable without contaminating 4A train set.",
+    "non_1700": 21,
+    "w_gt_2048": 6,
+    "w_lt_1500": 11
+  },
+  "ceiling": {
+    "mean": 0.9975972300530427,
+    "min": 0.9887577012032494,
+    "passed": true
+  },
+  "compute_block": "Runpod queue FAILED: INSUFFICIENT_BALANCE for RTX PRO 4500 EU-RO-1",
+  "baseline_4a_internal_dev_32": {
+    "overall_pq": 0.5932483231189859,
+    "crowded_pq": 0.5578866965786874,
+    "sparse_pq": 0.6286099496592844,
+    "non_1700_pq": 0.5300335234048843,
+    "overall_extra": 2.438401025734173,
+    "sparse_extra": 0.9082104802550017,
+    "crowded_extra": 3.968591571213344,
+    "gap_retention": 0.7152357961108571,
+    "elapsed_sec": 2108.697240829468,
+    "device": "mps",
+    "thresholds": [
+      0.5,
+      0.5
+    ],
+    "n_wells": 32,
+    "gap_retention_definition": "matched/(matched+missed) mean over internal_dev_32; Stage1 requires cand >= this"
+  },
+  "stage1_matched_budget": {
+    "passed": false,
+    "gates": {
+      "overall": false,
+      "sparse_extra": false,
+      "crowded": false,
+      "non_1700": false,
+      "gap": false,
+      "collapses": false
+    },
+    "candidate": {
+      "overall_pq": 0.5233866475400384,
+      "crowded_pq": 0.49481749801366853,
+      "sparse_pq": 0.5519557970664081,
+      "non_1700_pq": 0.4749122397341307,
+      "sparse_extra": 0.9457362934025337,
+      "gap_retention": 0.6156275746283573
+    },
+    "baseline": {
+      "overall_pq": 0.5932483231189859,
+      "crowded_pq": 0.5578866965786874,
+      "sparse_pq": 0.6286099496592844,
+      "non_1700_pq": 0.5300335234048843,
+      "sparse_extra": 0.9082104802550017,
+      "gap_retention": 0.7152357961108571
+    },
+    "ft_steps": 60,
+    "device": "mps",
+    "mode": "mps_decoder_ft_repulsion"
+  }
+}

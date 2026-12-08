@@ -152,5 +152,9 @@ Goal +0.0023 public from 0.7978. Three tracks consulted with Codex (`runs/untest
 | 3 Non-RGB best-of (59453002 / bare ConvNeXt / legacy) ceiling | **STOP** | Test-mix oracle feasibility **+0.00134** < +0.0023; fixed-per-mode expert negative |
 | Recurring zero-match failure → legacy selector | **STOP** | Slice 9 wells / 52 windows; legacy expert ceiling +0.00384 on flagged windows; calib LOWO depth-2 falsifier **+0.000879** eq60 (fail +0.0035; max share 0.80). [Falsifier](../runs/untested-levers-2026-12/codex-consult/failures-legacy-selector-falsifier.json) |
 | Ensemble CN-graph expert (fields/ensemble) | **STOP selector** | Window oracle **+0.01092** eq60 vs ungated 59474961 (gates clear); LOWO pred-only depth-2 stitched falsifier **−0.00279**. Ink-uncovered alone anti-correlated. [Ceiling](../runs/untested-levers-2026-12/codex-consult/cn-graph-expert/ceiling.json) |
+| Overnight witness CN selector + blind cues | **STOP** | LOWO abstain eq60 0; blind cue best 8/12 < 10. [Report](../runs/untested-levers-2026-12/codex-consult/overnight/REPORT.md) |
+| Mirrored C2F horizontal flip | **STOP** | Oracle +0.000886 eq60 < +0.0035. [Report](../runs/untested-levers-2026-12/codex-consult/overnight-mirror-c2f/REPORT.md) |
+| HRNet add-one (map2 unmatched) | **STOP selector** | Oracle **+0.009645** clears gates; LOWO map2 cutoff **−0.000045**. Residual 3px-suppress ceiling **+0.002415** fails. [Report](../runs/untested-levers-2026-12/codex-consult/hr-addone/REPORT.md) |
+| Median-11 smooth of ungated traces | **STOP** | eq60 **−0.0663**. [Report](../runs/untested-levers-2026-12/codex-consult/median-smooth/REPORT.md) |
 
-No Kaggle upload. Sealed C2F stays paused at 27/80 `tier1_80`. Empty wells `63fae5bf` / `d0ea76a6` remain parked.
+Verify re-upload of ungated archive scored **59529036 / 59529144 = 0.7978**. Sealed C2F stays paused at 27/80 `tier1_80`. Empty wells `63fae5bf` / `d0ea76a6` remain parked.

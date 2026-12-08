@@ -1,0 +1,628 @@
+{
+  "overall_pq": 0.5932483231189859,
+  "crowded_pq": 0.5578866965786874,
+  "sparse_pq": 0.6286099496592844,
+  "non_1700_pq": 0.5300335234048843,
+  "overall_extra": 2.438401025734173,
+  "sparse_extra": 0.9082104802550017,
+  "crowded_extra": 3.968591571213344,
+  "gap_retention": 0.7152357961108571,
+  "wells": [
+    {
+      "well": "22b1b6fb",
+      "batch": "b02",
+      "width": 1650,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.9753,
+        5.94,
+        0.04,
+        0.2
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.9933110367892977,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "e77662c3",
+      "batch": "b11",
+      "width": 1700,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.8486,
+        10.18,
+        0.8,
+        0.82
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.9271402550091075,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "b54cf92a",
+      "batch": "b09",
+      "width": 2550,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.4297,
+        1.7,
+        1.35,
+        2.02
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.5573770491803279,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "8d7a9b5f",
+      "batch": "b07",
+      "width": 1700,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.8853,
+        9.96,
+        0.21,
+        1.04
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.9793510324483775,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "65e46122",
+      "batch": "b05",
+      "width": 2138,
+      "crowded": true,
+      "cap": true,
+      "metrics": [
+        0.32724838459801553,
+        3.4634146341463414,
+        2.5365853658536586,
+        7.219512195121951
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.5772357723577236,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "35f3385b",
+      "batch": "b03",
+      "width": 1700,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.31271536744177136,
+        2.3076923076923075,
+        3.8461538461538463,
+        5.3076923076923075
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.375,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "a8c80d76",
+      "batch": "b08",
+      "width": 880,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.162936852094403,
+        3.4210526315789473,
+        7.105263157894737,
+        12.105263157894736
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.32499999999999996,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "da59d9b6",
+      "batch": "b10",
+      "width": 1700,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.19511478175365168,
+        2.2666666666666666,
+        6.066666666666666,
+        7.933333333333334
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.272,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "0d521612",
+      "batch": "b01",
+      "width": 1700,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.7189401578173072,
+        9.852459016393443,
+        1.2295081967213115,
+        1.1311475409836065
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.8890532544378698,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "570f9ea7",
+      "batch": "b04",
+      "width": 1700,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.9030815097236133,
+        9.968253968253968,
+        0.19047619047619047,
+        1.0317460317460319
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.9812500000000001,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "862dcd82",
+      "batch": "b06",
+      "width": 1856,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.29969108863735233,
+        3.625,
+        5.75,
+        6.25
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.38666666666666666,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "86fdf84f",
+      "batch": "b06",
+      "width": 1275,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.48952688418629187,
+        4.666666666666667,
+        2.3333333333333335,
+        3.142857142857143
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.6666666666666667,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "3bc6e8ca",
+      "batch": "b03",
+      "width": 850,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.41280188227140036,
+        2.7027027027027026,
+        1.162162162162162,
+        5.918918918918919
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.6993006993006993,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "c90c36f4",
+      "batch": "b10",
+      "width": 1700,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.5253465449225514,
+        4.3076923076923075,
+        0.7307692307692307,
+        5.596153846153846
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.8549618320610687,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "019aca64",
+      "batch": "b01",
+      "width": 1650,
+      "crowded": true,
+      "cap": false,
+      "metrics": [
+        0.8956160079262451,
+        5.1454545454545455,
+        0.14545454545454545,
+        0.9636363636363636
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.9725085910652921,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "178c610c",
+      "batch": "b02",
+      "width": 2550,
+      "crowded": true,
+      "cap": true,
+      "metrics": [
+        0.544267683886395,
+        5.591397849462366,
+        2.3870967741935485,
+        2.817204301075269
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.7008086253369272,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "829037e0",
+      "batch": "b06",
+      "width": 1700,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.6497497363704581,
+        1.7142857142857142,
+        1.2857142857142858,
+        0.2857142857142857
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.5714285714285714,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "611e3f87",
+      "batch": "b05",
+      "width": 850,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.845322690290208,
+        1.1428571428571428,
+        0.19047619047619047,
+        0.047619047619047616
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.8571428571428571,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "59ae6b01",
+      "batch": "b04",
+      "width": 1237,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.8069747358850268,
+        3.0,
+        0.0,
+        0.9444444444444444
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 1.0,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "e0b01079",
+      "batch": "b11",
+      "width": 1700,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.9104387224107269,
+        1.9411764705882353,
+        0.058823529411764705,
+        0.058823529411764705
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.9705882352941176,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "ab28f7f8",
+      "batch": "b08",
+      "width": 587,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.6515702584173662,
+        1.0,
+        0.0,
+        1.0
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 1.0,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "c8ffff79",
+      "batch": "b10",
+      "width": 636,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.8081958901201477,
+        2.925925925925926,
+        0.037037037037037035,
+        1.2222222222222223
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.9874999999999999,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "0a24fc89",
+      "batch": "b01",
+      "width": 1240,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.9346993752582551,
+        2.0,
+        0.0,
+        0.0
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 1.0,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "30a140e0",
+      "batch": "b03",
+      "width": 2064,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.4525130409904086,
+        0.6666666666666666,
+        0.3333333333333333,
+        1.3333333333333333
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.6666666666666666,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "262776c1",
+      "batch": "b02",
+      "width": 1700,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.9484667810412004,
+        0.9891304347826086,
+        0.010869565217391304,
+        0.06521739130434782
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.9891304347826086,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "c21e823a",
+      "batch": "b09",
+      "width": 1651,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.8410956792116466,
+        1.7647058823529411,
+        0.23529411764705882,
+        0.23529411764705882
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.8823529411764706,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "8c4dacc3",
+      "batch": "b07",
+      "width": 1010,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.0985296752706135,
+        0.5789473684210527,
+        1.5263157894736843,
+        4.947368421052632
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.27499999999999997,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "5f06e998",
+      "batch": "b05",
+      "width": 1700,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.9554887468236993,
+        2.0,
+        0.0,
+        0.0
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 1.0,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "97852f1f",
+      "batch": "b07",
+      "width": 1275,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.014307843965638643,
+        0.022222222222222223,
+        1.0,
+        1.0
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.02173913043478261,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "7b091f62",
+      "batch": "b06",
+      "width": 4964,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.603251149467953,
+        1.7777777777777777,
+        0.2222222222222222,
+        1.1111111111111112
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.8888888888888888,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "9fe963a9",
+      "batch": "b08",
+      "width": 2550,
+      "crowded": false,
+      "cap": true,
+      "metrics": [
+        0.4930018894699358,
+        6.164835164835165,
+        5.197802197802198,
+        1.7802197802197801
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.5425531914893617,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    },
+    {
+      "well": "1a79089e",
+      "batch": "b02",
+      "width": 3000,
+      "crowded": false,
+      "cap": false,
+      "metrics": [
+        0.044152979555265884,
+        0.07692307692307693,
+        0.9230769230769231,
+        0.5
+      ],
+      "gaps": {
+        "gt_parts": null,
+        "pred_parts": null,
+        "retention": 0.07692307692307693,
+        "definition": "matched/(matched+missed) ink-retention proxy"
+      }
+    }
+  ],
+  "elapsed_sec": 2108.697240829468,
+  "device": "mps",
+  "thresholds": [
+    0.5,
+    0.5
+  ],
+  "n_wells": 32,
+  "gap_retention_definition": "matched/(matched+missed) mean over internal_dev_32; Stage1 requires cand >= this"
+}

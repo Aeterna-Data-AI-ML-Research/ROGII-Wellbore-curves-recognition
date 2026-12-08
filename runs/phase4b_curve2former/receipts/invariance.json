@@ -1,0 +1,32 @@
+{
+  "warm_start": {
+    "loaded_keys": 340,
+    "new_keys": 138,
+    "encoder_loaded": 87564416,
+    "encoder_total": 87564416,
+    "batchnorm2d": 0,
+    "use_full_stride2_memory": false
+  },
+  "outside_zone_nonzero_gradients": {
+    "cls": 0,
+    "vis": 0,
+    "Z": 0,
+    "aux": 0
+  },
+  "target_order_delta": 0.0,
+  "batch_order_delta": 0.0,
+  "stitch_order_identical": true,
+  "wide_nms_unique": 4,
+  "disjoint_core_duplicates": 0,
+  "negative_control_pq": 0.0,
+  "positive_control_pq": 1.0,
+  "coordinate_contract": {
+    "tiling_2048_2049": true,
+    "valid_pad_invariance": true,
+    "short_core_stitch": true,
+    "nms_3px_seam": true,
+    "local_x_finite": true
+  },
+  "zero_bn2d": true,
+  "encoder_load_frac": 1.0
+}

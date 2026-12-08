@@ -1,0 +1,5 @@
+{
+  "enabled": false,
+  "max_dist": 2.0,
+  "min_overlap": 0.6
+}

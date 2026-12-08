@@ -1,0 +1,9 @@
+{
+  "stage": "stage2",
+  "status": "HALTED",
+  "reason": "Stage1 matched-budget gates all false; plan forbids shards",
+  "verified_train_wells_planned": 2272,
+  "scale": "verified-only",
+  "stage1_receipt": "stage1/stage1_receipt.json",
+  "utc": "2026-12-08T12:14:14+00:00"
+}

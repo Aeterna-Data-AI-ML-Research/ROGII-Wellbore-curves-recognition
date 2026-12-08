@@ -1,0 +1,6 @@
+{
+  "stage": "stage4",
+  "status": "HALTED",
+  "reason": "stage1_matched_budget_failed",
+  "note": "stage4_eval.py ready; no calib_60 eval without Stage3 ckpt"
+}

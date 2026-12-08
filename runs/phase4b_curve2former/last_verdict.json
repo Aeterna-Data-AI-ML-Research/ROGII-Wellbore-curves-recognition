@@ -1,0 +1,48 @@
+{
+  "docs_path": "/Volumes/pics/kaggle/oil/docs/dead-ends.md",
+  "entry": {
+    "do_not_repeat": "Do not scale shards when Stage1 matched-budget gates fail",
+    "hypothesis": "Matched-budget v2 vs 4A on internal_dev_32 (MPS decoder FT)",
+    "metrics": {
+      "baseline": {
+        "crowded_pq": 0.5578866965786874,
+        "gap_retention": 0.7152357961108571,
+        "non_1700_pq": 0.5300335234048843,
+        "overall_pq": 0.5932483231189859,
+        "sparse_extra": 0.9082104802550017,
+        "sparse_pq": 0.6286099496592844
+      },
+      "candidate": {
+        "crowded_pq": 0.49481749801366853,
+        "gap_retention": 0.6156275746283573,
+        "non_1700_pq": 0.4749122397341307,
+        "overall_pq": 0.5233866475400384,
+        "sparse_extra": 0.9457362934025337,
+        "sparse_pq": 0.5519557970664081
+      },
+      "device": "mps",
+      "ft_steps": 60,
+      "gates": {
+        "collapses": false,
+        "crowded": false,
+        "gap": false,
+        "non_1700": false,
+        "overall": false,
+        "sparse_extra": false
+      },
+      "mode": "mps_decoder_ft_repulsion",
+      "passed": false
+    },
+    "revisit_when": "CUDA matched-budget with longer FT clears all gates on frozen internal_dev_32",
+    "root_cause": "{\"overall\": false, \"sparse_extra\": false, \"crowded\": false, \"non_1700\": false, \"gap\": false, \"collapses\": false}",
+    "stage": "stage1",
+    "utc": "2026-12-08T12:14:13.800547+00:00",
+    "verdict": "DEAD_END"
+  },
+  "shutdown": {
+    "action": "skipped_no_pod_id",
+    "desiredStatus": null,
+    "pod_id": null,
+    "utc": "2026-12-08T12:14:14.140698+00:00"
+  }
+}

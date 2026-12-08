@@ -1,0 +1,97 @@
+{
+  "entries": [
+    {
+      "do_not_repeat": "Do not enable whole-track lateral NMS for Stage 1\u20134 when calib replay drops PQ (often merges braided identities)",
+      "hypothesis": "Decode-only lateral NMS on frozen 4A calib",
+      "metrics": {
+        "collapses": 0,
+        "mean_delta_extra": 0.24861939422582674,
+        "mean_delta_pq": -0.14914404934003062,
+        "promoted": false
+      },
+      "revisit_when": "A fragment-level or score-gated decode rule improves PQ and cuts extras without match loss",
+      "root_cause": "NMS not promoted: mean_dpq=-0.14914 mean_dextra=0.24862 collapses=0",
+      "stage": "stage0b",
+      "utc": "2026-12-08T08:21:21.794211+00:00",
+      "verdict": "NMS_OFF"
+    },
+    {
+      "do_not_repeat": "Do not claim Stage1 pass or public score without funded CUDA run and frozen internal_dev baselines",
+      "hypothesis": "Stage1 matched-budget / CUDA fit-check on Runpod EU-RO-1 + frdqygv5fj",
+      "metrics": {
+        "balanceAmount": -0.0229251427,
+        "nms": "OFF",
+        "stage2_verified_train_wells": 2272
+      },
+      "revisit_when": "Prepaid balance > $5 and EU-RO-1 RTX PRO 4500 (or \u2264$0.80/hr) + volume frdqygv5fj available",
+      "root_cause": "Runpod prepaid balanceAmount=-0.0229; queued pod cmxeft3kj00epw56t4odzh7q3 FAILED INSUFFICIENT_BALANCE. Local Stage0/0.5/0b complete; Stage2 verified-only manifest=2272 written. Baseline 4A-on-internal_dev_32 running on MPS.",
+      "stage": "stage1_compute_block",
+      "utc": "2026-12-08T08:35:16.362609+00:00",
+      "verdict": "INCONCLUSIVE"
+    },
+    {
+      "do_not_repeat": "See traceback; do not ignore NaN/assert during fit-check",
+      "hypothesis": "Crowded 4-window fit-check",
+      "metrics": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/gate.py\", line 176, in run\n    x, valid, mask, rows = batch(samples[i], dev)\n                           ~~~~~^^^^^^^^^^^^^^^^^\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/gate.py\", line 57, in batch\n    x = torch.from_numpy(im).to(dev).permute(2, 0, 1)[None].float() / 255\n        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^\ntorch.OutOfMemoryError: MPS command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory). This error may have been asynchronously reported, so the stack trace below might be incorrect.\n"
+      },
+      "revisit_when": "Fix crash then rerun fit-check",
+      "root_cause": "OutOfMemoryError('MPS command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory). This error may have been asynchronously reported, so the stack trace below might be incorrect.')",
+      "stage": "stage1_fitcheck",
+      "utc": "2026-12-08T09:27:13.839343+00:00",
+      "verdict": "DEAD_END"
+    },
+    {
+      "do_not_repeat": "Do not ignore non-finite loss / assert during Stage1 FT",
+      "hypothesis": "Matched-budget Stage1 MPS run",
+      "metrics": {
+        "traceback": "Traceback (most recent call last):\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 217, in <module>\n    main()\n    ~~~~^^\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 140, in main\n    loss = train_batch(net, opt, samples[(step - 1) % len(samples)], dev, step)\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 97, in train_batch\n    raise RuntimeError(f'non-finite loss at step={step} loss={loss}')\nRuntimeError: non-finite loss at step=27 loss=nan\n"
+      },
+      "revisit_when": "CUDA Stage1 with stable repulsion FT",
+      "root_cause": "RuntimeError('non-finite loss at step=27 loss=nan')",
+      "stage": "stage1",
+      "utc": "2026-12-08T10:32:49.042327+00:00",
+      "verdict": "DEAD_END"
+    },
+    {
+      "do_not_repeat": "Do not scale shards when Stage1 matched-budget gates fail",
+      "hypothesis": "Matched-budget v2 vs 4A on internal_dev_32 (MPS decoder FT)",
+      "metrics": {
+        "baseline": {
+          "crowded_pq": 0.5578866965786874,
+          "gap_retention": 0.7152357961108571,
+          "non_1700_pq": 0.5300335234048843,
+          "overall_pq": 0.5932483231189859,
+          "sparse_extra": 0.9082104802550017,
+          "sparse_pq": 0.6286099496592844
+        },
+        "candidate": {
+          "crowded_pq": 0.49481749801366853,
+          "gap_retention": 0.6156275746283573,
+          "non_1700_pq": 0.4749122397341307,
+          "overall_pq": 0.5233866475400384,
+          "sparse_extra": 0.9457362934025337,
+          "sparse_pq": 0.5519557970664081
+        },
+        "device": "mps",
+        "ft_steps": 60,
+        "gates": {
+          "collapses": false,
+          "crowded": false,
+          "gap": false,
+          "non_1700": false,
+          "overall": false,
+          "sparse_extra": false
+        },
+        "mode": "mps_decoder_ft_repulsion",
+        "passed": false
+      },
+      "revisit_when": "CUDA matched-budget with longer FT clears all gates on frozen internal_dev_32",
+      "root_cause": "{\"overall\": false, \"sparse_extra\": false, \"crowded\": false, \"non_1700\": false, \"gap\": false, \"collapses\": false}",
+      "stage": "stage1",
+      "utc": "2026-12-08T12:14:13.800547+00:00",
+      "verdict": "DEAD_END"
+    }
+  ],
+  "updated_utc": "2026-12-08T12:14:13.846315+00:00"
+}

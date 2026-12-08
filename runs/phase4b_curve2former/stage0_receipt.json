@@ -1,0 +1,84 @@
+{
+  "stage": "stage0",
+  "passed": true,
+  "inventory": {
+    "train": 5018,
+    "verified": 2305,
+    "missing": 2713,
+    "missing_batches": {
+      "b01": 185,
+      "b02": 249,
+      "b03": 258,
+      "b04": 247,
+      "b05": 258,
+      "b06": 249,
+      "b07": 253,
+      "b08": 253,
+      "b09": 256,
+      "b10": 250,
+      "b11": 255
+    },
+    "phase4a_1232": 1232,
+    "pilot": [
+      "18236aad"
+    ],
+    "pool_unseen_by_4a_decoder": 1072,
+    "volume_check_local": {
+      "volume": "frdqygv5fj",
+      "nominal_bytes": 90000000000,
+      "used_apparent": 56977769820,
+      "shard_bytes": 1916941236,
+      "free_after_estimate": 31105288944,
+      "utc": "2026-12-05T04:43:34.254289+00:00"
+    },
+    "frdqygv5fj_mounted": false,
+    "note": "Local Mac inventory only; frdqygv5fj not mounted here. Missing 2713 not found in local data zips."
+  },
+  "digests": {
+    "split": "54faca5ec6ccbcd9f3f7188c21988596c764846445122dd805c4eefc696115d8",
+    "partition": "6646003a10b31cc6058319de55d688c7bdd2174661b5e748eaa804321686dd32",
+    "ema": "db65a37c232d554a989d3c26de66de5a503000b8f2e5da958dc8f37c9fbfac9e",
+    "config": "5c536a91de4756307fe6ab9ae95ba5939c79ae5f35c6ffc8ce6f1bb03e5dc19b",
+    "calib_manifest": "56383a66709b4f58bd1eff2bcddead3daad9d920696ae9c9e4f3997c4eaf4039"
+  },
+  "unit": {
+    "outside_zone_nonzero_gradients": {
+      "cls": 0,
+      "vis": 0,
+      "Z": 0,
+      "aux": 0
+    },
+    "target_order_delta": 0.0,
+    "batch_order_delta": 4.76837158203125e-07,
+    "stitch_order_identical": true,
+    "wide_nms_unique": 4,
+    "disjoint_core_duplicates": 0,
+    "negative_control_pq": 0.0,
+    "positive_control_pq": 1.0,
+    "coordinate_contract": {
+      "tiling_2048_2049": true,
+      "valid_pad_invariance": true,
+      "short_core_stitch": true,
+      "nms_3px_seam": true,
+      "local_x_finite": true
+    },
+    "zero_bn2d": true,
+    "encoder_load_frac": 1.0
+  },
+  "warm_start": {
+    "loaded_keys": 340,
+    "new_keys": 138,
+    "encoder_loaded": 87564416,
+    "encoder_total": 87564416,
+    "batchnorm2d": 0,
+    "use_full_stride2_memory": false
+  },
+  "coordinate_contract": {
+    "tiling_2048_2049": true,
+    "valid_pad_invariance": true,
+    "short_core_stitch": true,
+    "nms_3px_seam": true,
+    "local_x_finite": true
+  },
+  "coarse_memory_default": true
+}

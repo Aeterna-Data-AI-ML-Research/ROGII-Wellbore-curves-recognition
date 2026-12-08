@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "step": 40,
+  "standalone_pq": 0.9887275014383311,
+  "oracle_pq": 0.5731393821083537,
+  "extra_per_window": 0.0,
+  "per_window": [
+    {
+      "top": 0,
+      "metrics": [
+        0.9682858781067256,
+        11.0,
+        0.0,
+        0.0
+      ],
+      "cap": false
+    },
+    {
+      "top": 1600,
+      "metrics": [
+        0.9973864583492076,
+        11.0,
+        0.0,
+        0.0
+      ],
+      "cap": false
+    },
+    {
+      "top": 3200,
+      "metrics": [
+        0.9994505779146177,
+        11.0,
+        0.0,
+        0.0
+      ],
+      "cap": false
+    },
+    {
+      "top": 4800,
+      "metrics": [
+        0.9897870913827735,
+        11.0,
+        0.0,
+        0.0
+      ],
+      "cap": false
+    }
+  ],
+  "mode": "encoder_frozen_4a_warm"
+}

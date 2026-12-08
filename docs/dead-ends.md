@@ -89,3 +89,46 @@ The ridge model enabled pruning on every evaluation well across three comparison
 | Non-RGB specialist among stored experts | Best-of 59453002/bare/legacy on 7 calib non-RGB wells prices to +0.00134 under the test mix (< +0.0023); fixed expert per mode is negative | A new expert that lifts mono wells without hurting palette, with leave-one-out feasibility ≥ +0.0023. [Ceiling](../runs/untested-levers-2026-12/codex-consult/track3-ceiling.json) |
 | Prediction-only depth-2 legacy selector on recurring zero-match windows | Overlap check OK (53/60 wells with +legacyΔ and emit≥1 vs ungated 59474961). Calib LOWO falsifier eq60 **+0.000879** ≪ +0.0035; 3 improved wells; max share 0.80 on `dd7da201`. Cannot promote (calib-only fit). | Non-calib OOF legacy+incumbent window scores plus a selector that clears +0.0035 / ≥3 wells / ≤50% share under true held-out fit. [Falsifier](../runs/untested-levers-2026-12/codex-consult/failures-legacy-selector-falsifier.json) |
 | Ensemble CN-graph window oracle → depth-2 pred-only selector | Window oracle vs ungated 59474961 **+0.01092** eq60 (47 wells, max share 0.42) clears gates, but LOWO stitched selector **−0.00279** (ink+mask features; max share 0.85 on `dd7da201`). Always-CN −0.073. | A prediction-only gate that retains most of the +0.0109 oracle without concentrating on one well; non-calib confirmation before submit. [Ceiling](../runs/untested-levers-2026-12/codex-consult/cn-graph-expert/ceiling.json) · [Falsifier](../runs/untested-levers-2026-12/codex-consult/cn-graph-expert/selector-falsifier.json) |
+| Overnight witness CN + blind cue screen | Witness LOWO abstains (eq60 0); best blind cue agr_cn−agr_inc 8/12 < 10/12 advance bar | A cue that separates oracle+/− in ≥10/12 blinded pairs then clears +0.0035 LOWO stitch. [Report](../runs/untested-levers-2026-12/codex-consult/overnight/REPORT.md) |
+| Mirrored Curve2Former (horizontal flip) on C2F windows | Oracle eq60 **+0.000886** (2 wells; max share 0.57); 28/590 windows prefer mirror | A mirror/TTA variant with eq60 ≥+0.0035, ≥3 wells, ≤50% share. [Report](../runs/untested-levers-2026-12/codex-consult/overnight-mirror-c2f/REPORT.md) |
+| HRNet add-one unmatched (mean map2 confidence) | Label-assisted ceiling **+0.009645** (27 wells, share 0.334) but LOWO map2 cutoff **−0.000045** (abstain). Residual map2 (3px suppress incumbent) ceiling **+0.002415** < +0.0035 | A prediction-only accept rule that keeps most of the +0.0096 add-one oracle under LOWO stitch, or a residual expert ≥+0.0035. [Report](../runs/untested-levers-2026-12/codex-consult/hr-addone/REPORT.md) · [Residual](../runs/untested-levers-2026-12/codex-consult/hr-residual/REPORT.md) |
+| 11-row median smooth of ungated 59474961 polylines | eq60 **−0.0663** vs incumbent; 7 improved wells; share 0.50 | A geometry edit with eq60 ≥+0.0035 that does not break depth-local matching. [Report](../runs/untested-levers-2026-12/codex-consult/median-smooth/REPORT.md) |
+
+
+## Phase 4B Curve2Former v2 · 2026-12-08 · DEAD_END
+
+- Hypothesis: Stage1 matched-budget / CUDA fit-check on Runpod EU-RO-1 + frdqygv5fj
+- Root cause: Runpod prepaid balanceAmount=-0.0229; queued pod cmxeft3kj00epw56t4odzh7q3 FAILED INSUFFICIENT_BALANCE. Local Stage0/0.5/0b complete; Stage2 verified-only manifest=2272 written. Baseline 4A-on-internal_dev_32 running on MPS.
+- Do NOT repeat: Do not claim Stage1 pass or public score without funded CUDA run and frozen internal_dev baselines
+- Revisit when: Prepaid balance > $5 and EU-RO-1 RTX PRO 4500 (or ≤$0.80/hr) + volume frdqygv5fj available
+- Metrics: `{"balanceAmount": -0.0229251427, "stage2_verified_train_wells": 2272, "nms": "OFF"}`
+
+
+## Phase 4B Curve2Former v2 · 2026-12-08 · DEAD_END
+
+- Hypothesis: Crowded 4-window fit-check
+- Root cause: OutOfMemoryError('MPS command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory). This error may have been asynchronously reported, so the stack trace below might be incorrect.')
+- Do NOT repeat: See traceback; do not ignore NaN/assert during fit-check
+- Revisit when: Fix crash then rerun fit-check
+- Metrics: `{"traceback": "Traceback (most recent call last):\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/gate.py\", line 176, in run\n    x, valid, mask, rows = batch(samples[i], dev)\n                           ~~~~~^^^^^^^^^^^^^^^^^\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/gate.py\", line 57, in batch\n    x = torch.from_numpy(im).to(dev).permute(2, 0, 1)[None].float() / 255\n        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^\ntorch.OutOfMemoryError: MPS command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory). This error may have been asynchronously reported, so the stack trace below might be incorrect.\n"}`
+
+
+> Clarification (same day): the Stage1 fit-check `DEAD_END` above was **MPS OOM on Mac**, not a research rejection of repulsion/v2. CUDA Stage1 remains required; balance was negative so the fit-check could not be rerun on Runpod.
+
+
+## Phase 4B Curve2Former v2 · 2026-12-08 · DEAD_END
+
+- Hypothesis: Matched-budget Stage1 MPS run
+- Root cause: RuntimeError('non-finite loss at step=27 loss=nan')
+- Do NOT repeat: Do not ignore non-finite loss / assert during Stage1 FT
+- Revisit when: CUDA Stage1 with stable repulsion FT
+- Metrics: `{"traceback": "Traceback (most recent call last):\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 217, in <module>\n    main()\n    ~~~~^^\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 140, in main\n    loss = train_batch(net, opt, samples[(step - 1) % len(samples)], dev, step)\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 97, in train_batch\n    raise RuntimeError(f'non-finite loss at step={step} loss={loss}')\nRuntimeError: non-finite loss at step=27 loss=nan\n"}`
+
+
+## Phase 4B Curve2Former v2 · 2026-12-08 · DEAD_END
+
+- Hypothesis: Matched-budget v2 vs 4A on internal_dev_32 (MPS decoder FT)
+- Root cause: {"overall": false, "sparse_extra": false, "crowded": false, "non_1700": false, "gap": false, "collapses": false}
+- Do NOT repeat: Do not scale shards when Stage1 matched-budget gates fail
+- Revisit when: CUDA matched-budget with longer FT clears all gates on frozen internal_dev_32
+- Metrics: `{"candidate": {"overall_pq": 0.5233866475400384, "crowded_pq": 0.49481749801366853, "sparse_pq": 0.5519557970664081, "non_1700_pq": 0.4749122397341307, "sparse_extra": 0.9457362934025337, "gap_retention": 0.6156275746283573}, "baseline": {"overall_pq": 0.5932483231189859, "crowded_pq": 0.5578866965786874, "sparse_pq": 0.6286099496592844, "non_1700_pq": 0.5300335234048843, "sparse_extra": 0.9082104802550017, "gap_retention": 0.7152357961108571}, "gates": {"overall": false, "sparse_extra": false, "crowded": false, "non_1700": false, "gap": false, "collapses": false}, "passed": false, "ft_steps": 60, "device": "mps", "mode": "mps_decoder_ft_repulsion"}`
