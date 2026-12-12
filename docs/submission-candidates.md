@@ -1,8 +1,8 @@
 # ROG submission candidates
 
-Each row records the paired local Curve-PQ on complete wells, with the change from the listed control in parentheses. **ROG05 and ROG07 tie at 0.7987 public** in the [completed submission records](rog05-07-kaggle.md). The three public probes had explicit approval below the current gain gate. ROG31 is a label-assisted diagnostic. Exclude it from submission rankings, score forecasts and training inputs.
+Each row records the paired local Curve-PQ on complete wells, with the change from the listed control in parentheses. **ROG05 and ROG07 tie at 0.7987 public** in the [completed submission records](rog05-07-kaggle.md). The three public probes had explicit approval below the current gain gate. ROG31, ROG32 and ROG35 are label-assisted diagnostics. Exclude all three from submission rankings, score forecasts and training inputs.
 
-[Highest scores and submission estimates](rog-scorecard.md) · [What worked](strategies.md) · [Dead ends and retry criteria](dead-ends.md) · [Research index](experiments.md#research-index-through-rog31)
+[Highest scores and submission estimates](rog-scorecard.md) · [What worked](strategies.md) · [Dead ends and retry criteria](dead-ends.md) · [Research index](experiments.md#research-index-through-rog36)
 
 | ID | Description | Control entry | calib_60 Curve-PQ (gain) | Other 55 Curve-PQ (gain) | Decision | Evidence |
 | --- | --- | ---: | ---: | ---: | --- | --- |
@@ -37,5 +37,10 @@ Each row records the paired local Curve-PQ on complete wells, with the change fr
 | ROG29 | Unified graph and optical verifier trained on real assignments. | 59474961 | 0.808781 (-0.000332) | 0.805946 (-0.000341) | Unsubmitted. Gate failed. 50 added false traces. | [Complete edit decisions](rog28-30-ranking.md) |
 | ROG30 | Full-window switch classifier with hard negative alternatives. | 59474961 | 0.809115 (+0.000002) | 0.806287 (+0.000000) | Unsubmitted. Gate failed. Zero added false traces. | [Complete edit decisions](rog28-30-ranking.md) |
 | ROG31 | Diagnostic only. Split fused ConvNeXt paths and compare reconnections. | 59474961 | Oracle 0.813337 (+0.004223) | Oracle 0.810187 (+0.003899) | Label-assisted. Exclude from candidate rankings. No training or submission. | [Split oracle](rog31-fused-path-oracle.md) |
+| ROG32 | Diagnostic only. Search opposite ConvNeXt fragments across embedding jumps and compare whole-well repairs. | 59474961 | Oracle 0.816783 (+0.007670) | Oracle 0.813628 (+0.007341) | Label-assisted. Exclude from rankings. No training or submission. | [Fragment oracle](rog32-fragment-oracle.md) |
+| ROG33 | Separate graph and optical rankings, full-well duplicate detector and ROG24 crossing features. | 59474961 | 0.794919 (-0.014194) | 0.791079 (-0.015208) | Gate failed. 23 gained, 0 lost and 367 added false traces. Unsubmitted. | [Duplicate assignment](rog33-duplicate-assignment.md) |
+| ROG34 | Train a selector for split and complementary fragment repairs on full routed wells. | 59474961 | 0.809041 (-0.000072) | 0.806269 (-0.000018) | Full policy failed locally with 5 added false traces. Partial probe only, 8 test wells changed. Entry 59755275 (complete) scored 0.7978 publicly. | [Fragment selector](rog34-fragment-selector.md) |
+| ROG35 | Diagnostic only. Rank top 1, 3 and 5 per event and test joint assignment with up to two repairs. | 59474961 | Oracle 0.816165 (+0.007052) | Oracle 0.812872 (+0.006585) | Top five gained 337 matches with no lost annotations or positive false-count increases. Eight newly unmatched ID incidences. Label-assisted, no submission. | [Joint shortlist](rog35-joint-shortlist.md) |
+| ROG36 | Learned joint selector for the ROG35 shortlist. | 59474961 | 0.809113 (+0.000000) | 0.806287 (+0.000000) | Kept all original curves. No submission. | [Joint selector](rog36-joint-selector.md) |
 
 For these candidates, the unmodified control scored 0.809113 on calib_60 and 0.806287 on the other 55. The other 55 are a subset of calib_60. The submission gate required a paired calib_60 gain of at least +0.005 and zero added false traces.

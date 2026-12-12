@@ -1,8 +1,8 @@
 # Strategies and next experiments
 
-**12 December 2026 · through ROG31.** The largest recent public gain came from assigning entire crowded windows to Curve2Former. Further cross-decoder repairs added at most 0.0009 publicly. Preserve the routed entry as the fixed paired control. Use ROG07 as the strongest tested reference for a repair that retains all six new matches without adding false traces locally.
+**12 December 2026 · through ROG36.** The largest recent public gain came from assigning entire crowded windows to Curve2Former. Further cross-decoder repairs added at most 0.0009 publicly. Preserve the routed entry as the fixed paired control. Use ROG07 as the strongest tested reference for a repair that retains all six new matches without adding false traces locally.
 
-[Public history](README.md#scored-entries) · [All ROG candidates](submission-candidates.md) · [Experiments by problem](experiments.md#research-index-through-rog31) · [Dead ends](dead-ends.md)
+[Public history](README.md#scored-entries) · [All ROG candidates](submission-candidates.md) · [Experiments by problem](experiments.md#research-index-through-rog36) · [Dead ends](dead-ends.md)
 
 ## What worked on Kaggle
 
@@ -42,14 +42,25 @@ The three probes were authorized exceptions below the +0.005 gain requirement. T
 
 The [public score audit](rog-public-score-audit.md) attributed 44.1% of the local deficit to misses, 32.3% to false traces and 23.6% to geometry. Fifteen wells accounted for 67.4% of the deficit. Report sensitivity to the largest contributors before extrapolating a pooled gain.
 
-## Next recovery experiment
+## What transferred from the duplicate detector
 
-**Expand the exits available at crossings.** ROG31's incremental oracle reached 0.813337, a gain of +0.004223 on 60 and +0.003899 on the other 55. It recovered 207 matches, lost none and removed 126 false traces. Even choosing with labels fell 0.000777 short. Adding more training to that fixed menu has weak support. [Full protocol and results](rog31-fused-path-oracle.md)
+[ROG33](rog33-duplicate-assignment.md) recovered the historical +0.011492 first-choice oracle in the audit. Adding ROG24 crossing evidence improved grouped duplicate AUROC from 0.9255 to 0.9453. Average precision for safe edits fell from 0.5762 to 0.5690. Keep crossing evidence for comparison and evaluate both outcomes independently. The 39-well experiment trained on graph and optical insertions. ROG34 tested the paired-fragment selector separately.
 
-1. Start from the frozen routed control. For a high-discontinuity crossing with an incomplete exit, propose two complementary raw fragments on the opposite flanks. Keep the unchanged trace, a split only, a one-sided repair and a two-sided repair in the same comparison.
-2. Generate those hypotheses without annotations. Score the frozen menu with labels afterward. Report incremental headroom over ROG31, including the other 55, a matched control cut, choices per well and results without the two largest contributors.
-3. Evaluate distinct edits incrementally, checking assignments everywhere each affected ID appears. Split geometry changed 157 other windows in the first ROG31 replay. Physical replay must include these consequences.
-4. If the expanded oracle has enough margin over +0.005 to justify a selector, mine fresh training-well alternatives with the same production routing and geometry. Prioritize duplicates, parallel tracks and branches with no valid continuation. Never train on the ROG31 evaluation ledger.
+Three switched fit wells supplied 124 of 128 graph duplicates, while all 11 threshold wells stayed on ConvNeXt. Sample both positive and negative outcomes separately for each decoder route. Require safe held-out examples after proposal filtering. Of 94 useful optical fit proposals, only three reached the top five.
+
+## Complementary fragments and the next experiment
+
+[ROG32](rog32-fragment-oracle.md) tested two raw pieces on opposite sides of an embedding jump. Relative to the [ROG31 split oracle](rog31-fused-path-oracle.md), two-sided actions alone gained +0.003147 and recovered 153 more matches. The broader oracle reached 0.816783 on 60 and 0.813628 on the other 55. All choices used evaluation labels. Those decisions and their features must stay out of training.
+
+**Learn when to leave the path unchanged.** Only 1,063 of 25,998 paired actions passed the isolated checks. Both pieces beat the simpler local alternatives on 126 of 263 accepted pairs. The selector would need to retain at least 65.2% of the combined observed gain to reach +0.005 if it incurred no losses.
+
+[ROG34](rog34-fragment-selector.md) trained on full routed wells and selected 146 fragment repairs. It scored 0.809041 (-0.000072) on the 60 and 0.806269 (-0.000018) on the other 55. It added five false traces locally. Only the partial probe with eight changed test wells was submitted. Entry 59755275 (complete) scored 0.7978 publicly.
+
+The assignment-risk model separated unsafe options better than the model for PQ decreases on threshold wells (AUROC 0.8687 versus 0.5540). Only two threshold wells supplied safe ROG32 actions. Both accepted edits came from one of them. Keeping the number of curve IDs fixed still allowed a replacement to lose a match.
+
+[ROG35](rog35-joint-shortlist.md) retained five alternatives per event and tested compatible pairs. Its label-assisted replay reached 0.816165 on the 60 (+0.007052) and 0.812872 on the other 55 (+0.006585). These results measure headroom. ROG35 has no submission score. The extra two ranks over top three recovered 28 more matches and +0.000763 on the 60.
+
+ROG36’s learned joint selector kept every original curve. The local scores remained 0.809113 on all 60 wells and 0.806287 on the other 55. The threshold wells offered no cutoff that improved PQ without admitting an unsafe edit. [ROG36 report](rog36-joint-selector.md)
 
 ## Validation protocol
 

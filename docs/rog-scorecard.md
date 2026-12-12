@@ -1,6 +1,6 @@
 # Highest ROG scores and submission estimates
 
-**12 December 2026 · ROG01–31.** ROG05 and ROG07 tied at **0.7987 public**. ROG07 had the highest local score, retained the six ROG02 recoveries and added no false traces on the 60 wells. ROG02 is the highest-scoring unsubmitted policy locally, but its five extra false traces and +0.000786 gain fail both submission requirements.
+**12 December 2026 · ROG01–36.** ROG05 and ROG07 tied at **0.7987 public**. ROG07 had the highest local score, retained the six ROG02 recoveries and added no false traces on the 60 wells. ROG02 is the highest-scoring unsubmitted policy locally, but its five extra false traces and +0.000786 gain fail both submission requirements.
 
 These are all label-free candidates with a positive paired local change, ordered by Curve-PQ on calib_60. The reference is entry 59474961 with 0.809113 local, 0.806287 on the other 55 and 0.7978 public. The 55 are a subset. False counts sum increases within individual windows on the 60.
 
@@ -19,6 +19,12 @@ These are all label-free candidates with a positive paired local change, ordered
 
 ROG04 had one newly unmatched curve ID even though its false count stayed flat. ROG30's interval included zero. No unsubmitted row reached the required +0.005 with zero added false traces. The three scored entries were approved probes.
 
-[ROG31](rog31-fused-path-oracle.md) reached 0.813337 locally using annotations to pick edits. Its gain is research headroom only. It has no defensible submission score estimate.
+[ROG31](rog31-fused-path-oracle.md) reached 0.813337 locally and [ROG32](rog32-fragment-oracle.md) reached 0.816783 by expanding the search to complementary pieces. Both used labels to pick edits. Neither supports a submission score estimate.
+
+[ROG33](rog33-duplicate-assignment.md) scored 0.794919 locally, below the control. It added 367 false traces and is excluded from this positive-gain table.
+
+[ROG34](rog34-fragment-selector.md) trained on full routed wells and selected 146 fragment repairs. It scored 0.809041 (-0.000072) on the 60 and 0.806269 (-0.000018) on the other 55. It added five false traces locally. Only the partial probe with eight changed test wells was submitted. Entry 59755275 (complete) scored 0.7978 publicly.
+
+[ROG35](rog35-joint-shortlist.md) retained five alternatives per event and tested compatible pairs. Its label-assisted replay reached 0.816165 on the 60 (+0.007052) and 0.812872 on the other 55 (+0.006585). These results measure headroom. ROG35 has no submission score.
 
 [All candidates](submission-candidates.md) · [Working strategies](strategies.md) · [Dead ends](dead-ends.md) · [Public score audit](rog-public-score-audit.md)
