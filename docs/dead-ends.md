@@ -1,5 +1,73 @@
 # Dead ends and conditions for revisiting them
 
+**Review through ROG31 · 12 December 2026.** Start with the failure mode closest to the proposed change. The [strategy guide](strategies.md) records components that earned a place in the pipeline. The [candidate register](submission-candidates.md) contains both cohort scores for each ROG ID. The [experiment index](experiments.md#research-index-through-rog31) links to the detailed runs.
+
+A failed implementation can still supply a useful feature. A holdout that admits no edits gives no evidence of a gain. An oracle uses annotations to select or construct predictions and cannot enter a submission ranking. Older experiments used their own thresholds. For new label-free candidates the gate is **+0.005 or more on calib_60, zero added false traces and all protected matches intact**.
+
+## ROG experiments against the routed control
+
+All changes in this section use 59474961, with 0.809113 on 60 full wells. False additions sum positive per-window increases unless a row explicitly counts windows. A newly unmatched ID can be hidden by an unchanged count.
+
+### Cross-decoder repair and foreground
+
+| Test | What stopped it | When to revisit |
+| --- | --- | --- |
+| [ROG01](overnight-identity-repair.md) and [ROG02](overnight-repair-veto.md) | The learned repair gained +0.000581 with 13 added false traces. Requiring bidirectional geometric agreement improved this to +0.000786 with five. | Generate genuinely different nominations. The later visibility vetoes largely exhausted this list. |
+| [ROG03–04](bounded-cross-decoder.md) | A bounded splice lost 0.000008. The lateral patch gained 0.000003 and left one newly unmatched ID despite no count increase. | Require evidence that an edit fixes the same owner's position and check which IDs become unmatched. |
+| [ROG05–07](rog05-07-kaggle.md) | All three improved publicly but missed +0.005 locally. ROG05 kept four false increases. ROG06 dropped three of six recoveries. ROG07 restored the three and tied ROG05 publicly at 0.7987. | Keep ROG07 as a reference. A label-assisted rollback on the ROG02 edits reached only +0.001149 on the 60. Another veto alone has too little room. [Analysis](rog05-replacement-veto.md) |
+| [ROG08](rog08-10-research.md) | Adding residual foreground lost 0.005285 with 75 added false traces. On the worst 15 wells only 238 of 1,198 misses lacked half-path foreground coverage. | Separate missing ink from identity errors and require new-curve evidence before tracing residuals. |
+| [ROG09–10](rog08-10-research.md) | ROG09 rejected all 1,266 options. Relaxing the cutoff lost 0.002913 with 91 added false traces. No native-mode path reached ROG10's guard. | Measure useful proposal coverage before fitting another cutoff. Report palette and bilevel results separately. |
+| [ROG11](rog11-convnext-audit.md) | Transferring existing disconnected parts changed PQ by −0.000006 with no recovered annotations. | Look inside continuous parts or for missing branches. ROG31 tested the first idea. |
+
+### Discarded paths, parallel curves and reconnection
+
+| Test | What stopped it | When to revisit |
+| --- | --- | --- |
+| [ROG12–13](rog12-14-research.md) | The graph verifier gained +0.000065 with five false traces. The optical route lost 0.000891 with five. Perfect acceptance of the first graph choice offered only +0.003618. | Retain multiple candidates from each source. Two wells supplied 87.6% of the optical oracle, so exclude each in sensitivity checks. |
+| [ROG14](rog12-14-research.md) | Local endpoint confidence selected 271 suffix switches. They gained 14 matches, lost 26, added 19 false traces and lost 0.000528 PQ. | Measure complete-window ownership and all affected windows. ROG30 tested a veto on this same pool. |
+| [ROG15–17](rog15-20-curvelets.md) | Greedy edges and global assignment both lost 0.000145 with 45 false additions. Signed multicut lost 0.000281 with 47. Rebuilding the raw IDs fragmented long tracks. | Retain existing owners by default. Find a specific interval where keeping the incumbent is harmful. |
+| [ROG18–20](rog15-20-curvelets.md) | Coverage-aware pruning, the graph neural network and pointer model lost 0.001415, 0.000107 and 0.000363 respectively. They added 45, 11 and 41 false traces. | Score the complete edited assignment. Depth coverage alone cannot protect a particular matched curve. |
+| [ROG28](rog28-30-ranking.md) | Joint top-five ranking gained 43 matches and lost none but added 229 false traces. Of these, 212 competed with an already covered annotation. Even 60 of 66 visible edits scored at least 0.999 were false increases. | Train on routed full-well competitors with hard duplicates. The best safe first-choice oracle was only +0.002963. |
+| [ROG29](rog28-30-ranking.md) | The combined verifier gained 19 matches but added 50 false traces. All 81 admissions came from the graph. Only two of 1,234 optical fit examples were safe. | Obtain optical positives from more wells and preserve separate rankings. The joint first-choice oracle for ROG28 and ROG29 was only +0.003962. |
+| [ROG30](rog28-30-ranking.md) | Screening the 271 switches kept five. PQ changed by +0.00000172, with no net assignment change. Even the isolated safe switch oracle gave only +0.000170. | Change the proposal generator. No native training switch reached the deployed ROG14 confidence threshold. Inverse examples dominated positive supervision. |
+| [ROG31, oracle only](rog31-fused-path-oracle.md) | Of 16,434 evaluated cuts and reconnections, 12,193 reduced PQ. Picking one safe option per window and rebuilding whole wells gained +0.003639. Incremental replay reached +0.004223 on 60 and +0.003899 on the other 55. | Preserve the embedding-jump detector and incremental replay. Expand the missing exit options with complementary fragments before training a selector. This was a finite search with labels. |
+
+### Visual models
+
+All seven [ROG21–27 decoders](rog21-27-visual.md) retained the original control on 13 wells containing locks and decoded the other 47. They tested small downstream heads with frozen features. The reported score is over all 60.
+
+| Test | What stopped it | What remains usable |
+| --- | --- | --- |
+| ROG21–23 | Depth-varying slots scored 0.694346. Adding RGB and chroma scored 0.679979, and channel permutation scored 0.674624. Even ROG21 lost 2,394 assignments. | At crowded rows a nearby anchor often existed, but one consistent assignment covered only 43.5% of the audited samples. Test anchor coverage before tuning appearance. |
+| ROG24–25 | Crossing multiplicity improved its RGB parent by +0.009333, reaching only 0.689311. Fusing rasterized Curve2Former proposals scored 0.657348. | Reuse conflict detection. The evidence does not test fusion of raw query logits. |
+| ROG26 | One adaptation pass on 253,353 isolated teacher-agreement rows scored 0.536397. Eight previously matched wells lost every match. | A new adaptation study needs difficult cases, filter-scale checks and a whole-well collapse guard. Do not deploy these weights. |
+| ROG27 | Curve2Former anchors raised consistent crowded-row coverage to 82.0% but scored 0.657647 and lost all matches on one well. | Align the training and inference proposal pools. More reachable rows did not ensure better decoded identities. |
+
+## Earlier model and selection failures
+
+The results here have different references from ROG01–31. Compare each experiment with the control named in its source.
+
+| Study | Finding | Condition for a new attempt |
+| --- | --- | --- |
+| [Phase 1 recovery and 1B](phase1b-1c-report.md) | Broad and calibrated post-hoc restoration lost 0.01929 and 0.00369. Internal ConvNeXt v1 recalibration gained +0.00101 on Tier 1 with an interval across zero. The upstream hybrid lost 0.06509 as extras rose to 1.91048 per window. | Recalibrate graph distances for the actual embeddings and check false counts. [ConvNeXt v2](phase1c-report.md) provided the stronger backbone. |
+| [Phase 3A initial run](phase3-report.md) | The 10k collapse came from stale BatchNorm buffers in EMA evaluation. All 915 buffers matched initialization. This was an evaluator failure. | Refresh statistics from training inputs, compare raw and EMA on fixed crops and monitor the population surviving the threshold. [Forensic audit](phase3a-audit.md) |
+| [Phase 3A retry](phase3a-retry-report.md) | The corrected standalone HRNet scored 0.76262 versus 0.76509 for standalone ConvNeXt on the registered calibration comparison. | Demonstrate complementary errors across wells before another backbone fusion. The earlier routing and fusion tests below did not confirm a gain. |
+| [Phase 4A](phase4a1-submission-report.md) | Standalone Curve2Former scored 0.6426 publicly. Filling gaps in existing traces [tied ConvNeXt at 0.7771](curve2former-hybrid-report.md). Fitting four crowded windows provided no full-well guarantee. | Use it selectively in crowded windows. Check [training coverage](phase4-train-regime-audit.md), [pilot limits](phase4a0-preflight-report.md) and [generalization](phase4a1-forensic-audit.md). |
+| [ROG precursor routing](decoder-routing.md) against 59390142 | Five wells accounted for 89.9% of +0.02635. The first [query verifier](curve2former-verifier.md) left 264 windows with false increases. [More parallel negatives](curve2former-verifier-v2.md) did not solve the problem. [Joint count selection](curve2former-joint-selector.md) still added false traces in 232 windows. | Report the other 55 separately. Require assignment evidence for distinct tracks and measure false increases on full wells. |
+| [Individual-curve edits](curve-level-decoder.md) on 59390142 | Combining all three curve sources with labels yielded +0.08924. Strict one-curve addition and deletion policies each yielded zero. | Measure which edits a prediction-only policy can actually select. The oracle could choose different subsets in every window. |
+| [Cross-decoder selection](combined-decoder.md) and [replacement routing](safe-replacement-router.md) | The +0.03004 retrospective replacement gain required labels. The joint count and safety policy gained only +0.00005 with one false increase. | Measure the benefit of each additional source over the exact deployed incumbent. |
+| [Adjacent-window agreement](section-swap-agreement.md) and [section selection](section-identity-selector.md) | Adjacent-agreement options reached only +0.00027 with hindsight. The strict section policy made no changes. [Exact coordinates](exact-convnext-recovery.md) exposed a −0.011742 loss for overlap-only swaps. | Use original integer paths and compare traversal as well as overlap. The [geometry guard](section-geometry-filter.md) gained just +0.000078. |
+| [Loop cleanup](convnext-retrace.md), [guarded retracing](convnext-retrace-guard.md), [ink pruning](convnext-ink-continuity.md) and [ink retracing](convnext-ink-retrace.md) | A guard kept the recovered curve, but the measured improvements were tiny. Retracing the flagged excursions lost 0.000001 relative to its parent. | Protect borderline matches and measure gain relative to the immediate parent, not only the older 0.7783 baseline. |
+| [Gap extension](convnext-gap-extensions.md), [fragment links](convnext-fragment-links.md) and [window links](convnext-window-fragment-links.md) | The short-gap variant added a false trace. Reciprocal short links and continuous-guide transfer did not improve on the preceding policy. | Reopen only with new evidence of identity. [Grouping distinct parts on one query track](convnext-missing-curves.md) did improve publicly. |
+| [Missed foreground](missed-ink-recovery.md) and [automatic anchors](joint-anchor-tracing.md) against 59453002 | Lower foreground thresholds produced no admitted changes. A [seeded oracle](seeded-tracing-research.md) supplied true anchors and visibility that a deployable solver lacks. | Evaluate anchor discovery and tracking separately. Retain distinct crossing branches before screening. |
+| [Wide raw queries](wide-query-selection.md) and [displacement filtering](displacement-aware-selection.md) | A broad joint policy gained +0.005351 but added 167 false traces. The parent filter gained 321 net matches with 95 false additions at +0.004534. | Require both gate conditions on the same frozen run. Earlier improvements cannot be added to the router result. |
+| [Assignment veto](assignment-veto.md) and [expanded oracle training](oracle-veto-expansion.md) | Preserving 321 net matches left all 95 false traces. The expanded action veto reached +0.005023 with 320 net matches and 70 added false traces. | Collect competing actions in the actual routed context. A zero-false threshold on a small training holdout did not transfer. |
+| [Restricting the crowding router](router-test-assembly.md#guarded-variant-7-december-2026-entry-59476717) | The 80-well RGB guard looked better locally but scored 0.7963 publicly, 0.0015 below the ungated router. | Require a new coverage or error signal before narrowing the switch set. |
+
+## Historical negative trials
+
+These records preserve the controls, thresholds and retry ideas from earlier experiments. Historical +0.002 and +0.0035 targets have been superseded for new ROG submissions. The [current validation protocol](strategies.md#validation-protocol) applies.
+
 ## Recovery limits on the 0.7805 baseline
 
 | Approach | Why it stopped | Evidence needed to revisit |
@@ -97,9 +165,21 @@ The ridge model enabled pruning on every evaluation well across three comparison
 | Lateral darkest-pixel ridge snap (+ dual-ink split) on ungated router | Aborted after 3 wells: snap_r5_c12 Δ ≈ −0.01/well; ink_split 0/−0.02; naive row-nearest-GT oracle collapses scores. | A match-aware lateral corrector with identity-safe targets, or evidence mid-F pairs need ≤few-px x fix. [Report](../runs/untested-levers-2026-12/codex-consult/viz-ridge-snap/REPORT.md) |
 | Drop near-horizontal C2F extras by mean \|Δx/Δy\| | Cohort slope sep weak (matched 0.94 vs unmatched 1.32; unmatched p50 0.87). LOWO eq60 **−0.000041**; best fixed thr=6 **+0.000028**, share 0.65. | A local horizontal-run detector (not whole-curve mean slope), or abandon extra-drop for mislocated/merged fixes. [Report](../runs/untested-levers-2026-12/codex-consult/viz-horiz-junk/REPORT.md) |
 | CN-graph agreement gate (low frac_cn_outside / ink_uncovered) | All pred-only grid cells ≤ **−0.012** eq60. Label-assisted `inc_pq<0.5` ∧ `out≤0.15` is **+0.018** / share 0.33 in-sample but leaks labels. Pred-only weak-inc proxies (n_inc, frac_inc_outside) yield **0** positive cells. | A prediction-only stand-in for weak incumbent windows that recovers the +0.018 label rule under LOWO. [Report](../runs/untested-levers-2026-12/codex-consult/viz-cn-agree/REPORT.md) |
+| Overnight CNN/GNN CN-window selector (vote CNN + emb MLP + GNN-lite) | Best LOWO **−0.00399** (CNN `pred_inc_pq` weak-inc; corr +0.525). Fuse CNN−0.160, emb MLP−0.092, GNN-lite−0.049. Gates fail. No submit (also no test ensemble fields). | Higher-AUC weak-inc classifier that clears +0.0035 LOWO, then test CN field decode. [Report](../runs/untested-levers-2026-12/codex-consult/overnight-cnn-gnn/REPORT.md) |
+| Overnight wave2 binary weak-inc CNN + wave3 HGB | Wave2 weak AUC **0.710** but LOWO **−0.117** (0 improved). Wave3 HistGBM LOWO **−0.067** (7 improved / 13 worsened, share 0.85). No submit. | A selector whose LOWO stitch is positive with share≤0.5; test CN ensemble required before any upload. [Report](../runs/untested-levers-2026-12/codex-consult/overnight-cnn-gnn/REPORT.md) |
+| Structure-tensor / Frangi / rail / morph-residual / ridge-contrast filters on C2F extras | Best fixed rail≤0.15 eq60 **+0.00002**; LOWO **−0.00037**, 0 improved. Orientation and Frangi thresholds were identity on calib_60. | A mislocation/merge image cue, not another extra-drop verifier. [Report](../runs/untested-levers-2026-12/codex-consult/imgrec-untried/REPORT.md) |
+| Orientation-gated lateral ridge snap | Stopped after 15/60 wells: every radius/align setting negative on every well; best partial mean **−0.0043** (r=2). | A snap that preserves match identity; unconstrained or orientation-gated lateral moves break Curve-PQ. [Report](../runs/untested-levers-2026-12/codex-consult/imgrec-untried/ORIENT_SNAP.md) |
 
+## Phase 4B Curve2Former v2 on 8 December
 
-## Phase 4B Curve2Former v2 · 2026-12-08 · DEAD_END
+**The completed comparison failed all six gates.** On `internal_dev_32` the 60-step MPS decoder pilot scored 0.52339 against 0.59325 for Phase 4A. Crowded PQ fell from 0.55789 to 0.49482 and gap retention fell from 0.71524 to 0.61563. This is evidence about the tested pilot. The earlier funding rejection, memory error and non-finite loss did not measure model quality. Do not scale this configuration on the basis of the four-window fit check.
+
+<details>
+<summary>Original incident records, tracebacks and measured gates</summary>
+
+These notes preserve the original operational proposals. Current work is Mac-only.
+
+### Remote job rejected before training
 
 - Hypothesis: Stage1 matched-budget / CUDA fit-check on Runpod EU-RO-1 + frdqygv5fj
 - Root cause: Runpod prepaid balanceAmount=-0.0229; queued pod cmxeft3kj00epw56t4odzh7q3 FAILED INSUFFICIENT_BALANCE. Local Stage0/0.5/0b complete; Stage2 verified-only manifest=2272 written. Baseline 4A-on-internal_dev_32 running on MPS.
@@ -108,7 +188,7 @@ The ridge model enabled pruning on every evaluation well across three comparison
 - Metrics: `{"balanceAmount": -0.0229251427, "stage2_verified_train_wells": 2272, "nms": "OFF"}`
 
 
-## Phase 4B Curve2Former v2 · 2026-12-08 · DEAD_END
+### MPS fit-check memory failure
 
 - Hypothesis: Crowded 4-window fit-check
 - Root cause: OutOfMemoryError('MPS command buffer execution failed: Insufficient Memory (00000008:kIOGPUCommandBufferCallbackErrorOutOfMemory). This error may have been asynchronously reported, so the stack trace below might be incorrect.')
@@ -120,7 +200,7 @@ The ridge model enabled pruning on every evaluation well across three comparison
 > Clarification (same day): the Stage1 fit-check `DEAD_END` above was **MPS OOM on Mac**, not a research rejection of repulsion/v2. CUDA Stage1 remains required; balance was negative so the fit-check could not be rerun on Runpod.
 
 
-## Phase 4B Curve2Former v2 · 2026-12-08 · DEAD_END
+### MPS non-finite loss at step 27
 
 - Hypothesis: Matched-budget Stage1 MPS run
 - Root cause: RuntimeError('non-finite loss at step=27 loss=nan')
@@ -129,10 +209,12 @@ The ridge model enabled pruning on every evaluation well across three comparison
 - Metrics: `{"traceback": "Traceback (most recent call last):\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 217, in <module>\n    main()\n    ~~~~^^\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 140, in main\n    loss = train_batch(net, opt, samples[(step - 1) % len(samples)], dev, step)\n  File \"/Volumes/pics/kaggle/oil/runs/phase4b_curve2former/stage1_mps.py\", line 97, in train_batch\n    raise RuntimeError(f'non-finite loss at step={step} loss={loss}')\nRuntimeError: non-finite loss at step=27 loss=nan\n"}`
 
 
-## Phase 4B Curve2Former v2 · 2026-12-08 · DEAD_END
+### Completed 60-step comparison
 
 - Hypothesis: Matched-budget v2 vs 4A on internal_dev_32 (MPS decoder FT)
 - Root cause: {"overall": false, "sparse_extra": false, "crowded": false, "non_1700": false, "gap": false, "collapses": false}
 - Do NOT repeat: Do not scale shards when Stage1 matched-budget gates fail
 - Revisit when: CUDA matched-budget with longer FT clears all gates on frozen internal_dev_32
 - Metrics: `{"candidate": {"overall_pq": 0.5233866475400384, "crowded_pq": 0.49481749801366853, "sparse_pq": 0.5519557970664081, "non_1700_pq": 0.4749122397341307, "sparse_extra": 0.9457362934025337, "gap_retention": 0.6156275746283573}, "baseline": {"overall_pq": 0.5932483231189859, "crowded_pq": 0.5578866965786874, "sparse_pq": 0.6286099496592844, "non_1700_pq": 0.5300335234048843, "sparse_extra": 0.9082104802550017, "gap_retention": 0.7152357961108571}, "gates": {"overall": false, "sparse_extra": false, "crowded": false, "non_1700": false, "gap": false, "collapses": false}, "passed": false, "ft_steps": 60, "device": "mps", "mode": "mps_decoder_ft_repulsion"}`
+
+</details>

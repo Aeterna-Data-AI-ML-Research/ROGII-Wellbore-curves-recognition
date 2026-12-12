@@ -1,5 +1,21 @@
 # Curve-PQ experiments
 
+## Research index through ROG31
+
+**12 December 2026.** [Scores and estimates](rog-scorecard.md) · [Candidate register](submission-candidates.md) · [Strategies](strategies.md) · [Dead ends](dead-ends.md). Only scores in the [submission history](README.md#scored-entries) are recorded leaderboard results. Research reports use paired local controls named in each study.
+
+| Research question | Evidence and outcome |
+| --- | --- |
+| Which recent repairs transferred publicly? | [ROG01 repair](overnight-identity-repair.md), [ROG02 veto](overnight-repair-veto.md) and [ROG03–04 bounded patches](bounded-cross-decoder.md) led to [ROG05](rog05-replacement-veto.md), [ROG06](rog06-visibility-guard.md) and [ROG07](rog07-match-recovery.md). The three approved probes scored 0.7987, 0.7985 and 0.7987. [Receipts](rog05-07-kaggle.md) · [Transfer audit](rog-public-score-audit.md) |
+| Can the existing detector recover misses? | [ROG08–10](rog08-10-research.md) tested foreground residuals, joint trajectory selection and scan mode. [ROG11](rog11-convnext-audit.md) separated the 1,663 misses by first failure. [ROG12–14](rog12-14-research.md) tested graph paths, optical rails and local switches. None cleared the submission gate. |
+| Can global association or a visual decoder replace the incumbent? | [ROG15–20](rog15-20-curvelets.md) exposed fragmentation. [ROG21–27](rog21-27-visual.md) showed a useful crossing signal but poorer full-well results for all seven models. |
+| What happens if the replacement competes with keeping the existing curve? | [ROG28–30](rog28-30-ranking.md) measured actual assignment outcomes. [ROG31](rog31-fused-path-oracle.md) then allowed splits inside a continuous part and multiple non-overlapping edits. Its label-assisted +0.004223 missed the target. |
+| How did the earlier 59453002 studies evolve? | [Missing ink](missed-ink-recovery.md) → [automatic anchors](joint-anchor-tracing.md) → [distinct crossing guides](crossing-guide-recovery.md) → [wider queries](wide-query-selection.md) → [displacement](displacement-aware-selection.md) → [assignment veto](assignment-veto.md) → [expanded oracle training](oracle-veto-expansion.md). No policy combined +0.005 with zero added false traces. |
+| Why did routing work better than standalone queries? | [Architecture fork](phase4-gm-fork-audit.md) · [train regimes](phase4-train-regime-audit.md) · [overfit pilot](phase4a0-preflight-report.md) · [standalone result](phase4a1-submission-report.md) · [forensic audit](phase4a1-forensic-audit.md) · [hybrid](curve2former-hybrid-report.md) · [crowding router](router-test-assembly.md). The ungated router changed 122 wells and gained +0.0173 publicly. |
+| How did the dense backbones compare? | [Phase 1B](phase1b-1c-report.md) · [Phase 1C](phase1c-report.md) · [public result](track-a-b-report.md) · [HRNet stop](phase3-report.md) · [BatchNorm audit](phase3a-audit.md) · [corrected retry](phase3a-retry-report.md) · [fusion](untested-levers-phase0-1.md). The standalone ConvNeXt v2 public score was 0.7771. |
+
+The dated records below preserve the original controls and decision criteria. For new work use the [current paired protocol](strategies.md#validation-protocol).
+
 ## December 7 router probe
 
 Entry 59474961 (0.7978 public) submitted the reduced crowding router: 59453002 curves plus Curve2Former curves in 5,939 of 39,259 test windows, 122 wells. Calibration had predicted +0.027 (five-well folds) and +0.032 (batch folds); the public gain was +0.0173. [Build, checks and result](router-test-assembly.md)

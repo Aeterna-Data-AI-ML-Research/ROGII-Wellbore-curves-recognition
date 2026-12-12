@@ -2,9 +2,18 @@
 
 ## Current baseline and submission decision
 
-**Use entry 59474961, public Curve-PQ 0.7978** (7 December 2026): entry 59453002 with Curve2Former curves in the 1,600-row windows chosen by the crowding router, 122 of 1,000 wells. It beat 59453002 (0.7805) by +0.0173. [Router build and result](router-test-assembly.md). The previous baseline, entry 59453002, public Curve-PQ 0.7805: Its physical replay scores 0.782839 on calib_60 and 0.803427 on the other 55 wells. Entry 59390142 at 0.7783 remains the control for the earlier recovery studies. [Scored entry](convnext-missing-curves.md) · [Archive and reproduction](data.md#reproduce-the-latest-entry) · [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
+**12 December 2026 · through ROG31.** The best recorded public score is **0.7987**, shared by ROG05 and ROG07. ROG07 retained the six ROG02 recoveries with zero local increases in false traces. ROG05 added four. Keep entry **59474961** as the paired research control. It scored **0.7978 public**, **0.809113 on calib_60** and **0.806287 on the other 55**. The other 55 are a subset of the 60. [Public comparison](rog-public-score-audit.md) · [Archive verification](rog05-07-kaggle.md)
 
-The crossing-guide replay scored **0.784349** on calib_60 and **0.804148** on the other 55 wells. The gains were +0.001510 and +0.000722, with four and three added false traces, respectively. All nine protected matches and the earlier recovered curve survived. The candidate missed the +0.005 and zero-added-false-traces gate and stayed local. [Crossing-guide validation](crossing-guide-recovery.md) · [Research strategy](strategies.md#next-recovery-experiment)
+**No new candidate passed the current gate.** ROG05–07 were explicitly authorized public probes. ROG08–30 remained local. [ROG31](rog31-fused-path-oracle.md) used labels to choose repairs and gained +0.004223 on the 60 and +0.003899 on the other 55. It supplies research evidence only. No additional training or upload followed.
+
+| To answer | Start here |
+| --- | --- |
+| Which approaches transferred to Kaggle, and which signal is worth keeping? | [Strategies and next experiment](strategies.md) |
+| Which approaches failed, against which baseline, and why? | [Dead ends and retry criteria](dead-ends.md) |
+| Where are the paired scores and experiment IDs? | [Top scores and estimates](rog-scorecard.md), [all ROG IDs](submission-candidates.md) and [experiment index](experiments.md#research-index-through-rog31) |
+| What can be evaluated next? | [Validation protocol](strategies.md#validation-protocol) and [cohort history](router-test-assembly.md#sealed-cohort-unsealing-started-7-december-2026) |
+
+The next unused ID is ROG32 as of this update. Check the register and reserve the next free ID before evaluating a new policy. Continue on the Mac. The proposed fragment search has not run.
 
 ## Scored entries
 
@@ -21,12 +30,19 @@ The crossing-guide replay scored **0.784349** on calib_60 and **0.804148** on th
 | 9 | 59388180 | 0.7771 | ConvNeXt v2 with Curve2Former filling gaps in existing traces | [Hybrid verification](curve2former-hybrid-report.md) |
 | 10 | 59390142 | 0.7783 | ConvNeXt v2 with selected whole traces from entry 59253722 | [Recovery validation and submission](convnext-edit-study.md) |
 | 11 | 59453002 | 0.7805 | ConvNeXt v2 with Curve2Former same-track fragment merges | [Fragment merge and scoring](convnext-missing-curves.md) |
-| 12 | 59474961 | **0.7978** | Entry 11 with Curve2Former windows chosen by the crowding router | [Router build and result](router-test-assembly.md) |
+| 12 | 59474961 | 0.7978 | Entry 11 with Curve2Former windows chosen by the crowding router | [Router build and result](router-test-assembly.md) |
 | 13 | 59476717 | 0.7963 | Entry 12 gated to RGB/RGBA scans and wells with mean predicted gain at least 0.124 (80 wells) | [Guarded variant](router-test-assembly.md#guarded-variant-7-december-2026-entry-59476717) |
+| 14 | 59733235 | **0.7987** | ROG05 learned visibility and match veto | [Local replay](rog05-replacement-veto.md) |
+| 15 | 59733245 | **0.7987** | ROG07 ink and track support for rejected edits | [Local replay](rog07-match-recovery.md) |
+| 16 | 59733404 | 0.7985 | ROG06 direct scoring visibility guard | [Local replay](rog06-visibility-guard.md) |
+
+The table follows submission time for distinct model entries. Repeat uploads of 59474961 under IDs 59529036 and 59529144 reproduced 0.7978 and are recorded in the [router audit](router-test-assembly.md). The experiment IDs follow research order. [Public scores and archive hashes](rog05-07-kaggle.md) · [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
 The compact archive verification (59319834) ended in a parser error and received no score. Run artifacts and receipts are stored under the Git-ignored `runs/` directory on the project volume. [Compact control audit](phase4-gm-fork-audit.md#competition-readback)
 
 ## False ink and curve identity
+
+The remaining sections preserve earlier decisions, commands and dated leaderboard snapshots. Use the current comparison and gate above for new work.
 
 The 0.7535 decoder supplies the donor curves used by entry 59390142. Its December 2 audit records how continuity links and optical gap joining changed curve identity. [Donor model](false-ink-and-curve-identity.md)
 
@@ -39,6 +55,8 @@ When this update was written, the best official entry was centerline voting at 0
 Submission 59201185 earned 0.6818 public Curve-PQ, rank 89 of 206 in the saved snapshot. The second entry improved on the first by 0.2364. [Scored entries and archive](#second-leaderboard-entry) · [Where the score is lost](experiments.md#where-the-score-is-lost)
 
 The first leaderboard entry uses the published U-Net and the color-aware decoder at model commit `2f1e0569574df0291ffda99996c1836f76c52232`. For that model, the complete-well validation showed a paired gain of **+0.0288 Curve-PQ** on 24 complete wells. Its first official public score is **0.4454 Curve-PQ**. [Model commit](https://github.com/Aeterna-Data-AI-ML-Research/ROGII-Wellbore-curves-recognition/commit/2f1e0569574df0291ffda99996c1836f76c52232)
+
+## Reference guides
 
 | Guide | Where to start |
 | --- | --- |

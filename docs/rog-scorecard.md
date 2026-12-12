@@ -1,0 +1,24 @@
+# Highest ROG scores and submission estimates
+
+**12 December 2026 · ROG01–31.** ROG05 and ROG07 tied at **0.7987 public**. ROG07 had the highest local score, retained the six ROG02 recoveries and added no false traces on the 60 wells. ROG02 is the highest-scoring unsubmitted policy locally, but its five extra false traces and +0.000786 gain fail both submission requirements.
+
+These are all label-free candidates with a positive paired local change, ordered by Curve-PQ on calib_60. The reference is entry 59474961 with 0.809113 local, 0.806287 on the other 55 and 0.7978 public. The 55 are a subset. False counts sum increases within individual windows on the 60.
+
+| ID | Method | Local 60 | Other 55 | Added false | Kaggle actual | Kaggle estimate |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [ROG07](rog07-match-recovery.md) | Restore rejected edits when ink and track continuity agree. | 0.810073 | 0.807305 | 0 | 0.7987 | — |
+| [ROG06](rog06-visibility-guard.md) | Reject edits that create extra visible traces in scoring probes. | 0.809995 | 0.807241 | 0 | 0.7985 | — |
+| [ROG05](rog05-replacement-veto.md) | Learn which whole-path swaps preserve visibility and matches. | 0.809932 | 0.807131 | 4 | 0.7987 | — |
+| [ROG02](overnight-repair-veto.md) | Require four-pixel agreement in both directions for whole-path swaps. | 0.809899 | 0.807137 | 5 | — | ≈0.7986 |
+| [ROG01](overnight-identity-repair.md) | Rank cross-decoder swaps, patches, merges and splits. | 0.809694 | 0.806884 | 13 | — | ≈0.7984 |
+| [ROG12](rog12-14-research.md) | Verify discarded ConvNeXt graph paths for insertion. | 0.809179 | 0.806359 | 5 | — | ≈0.7979 |
+| [ROG04](bounded-cross-decoder.md) | Nudge a short segment toward a donor between shared anchors. | 0.809116 | 0.806290 | 0 | — | ≈0.7978 |
+| [ROG30](rog28-30-ranking.md) | Score complete suffix switches against the unchanged window. | 0.809115 | 0.806287 | 0 | — | ≈0.7978 |
+
+**Estimation method.** For unsubmitted rows, add the recorded paired gain on calib_60 to the control's 0.7978 public score and round to four decimals. This assumes the entire local improvement transfers. The reused calibration wells, small changes and differing scan mix make the ordering uncertain. A difference of 0.0001 is too small to use for selection. For scored entries, the [completed submission records](rog05-07-kaggle.md) replace any estimate.
+
+ROG04 had one newly unmatched curve ID even though its false count stayed flat. ROG30's interval included zero. No unsubmitted row reached the required +0.005 with zero added false traces. The three scored entries were approved probes.
+
+[ROG31](rog31-fused-path-oracle.md) reached 0.813337 locally using annotations to pick edits. Its gain is research headroom only. It has no defensible submission score estimate.
+
+[All candidates](submission-candidates.md) · [Working strategies](strategies.md) · [Dead ends](dead-ends.md) · [Public score audit](rog-public-score-audit.md)

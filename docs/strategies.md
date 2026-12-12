@@ -1,24 +1,76 @@
 # Strategies and next experiments
 
+**12 December 2026 · through ROG31.** The largest recent public gain came from assigning entire crowded windows to Curve2Former. Further cross-decoder repairs added at most 0.0009 publicly. Preserve the routed entry as the fixed paired control. Use ROG07 as the strongest tested reference for a repair that retains all six new matches without adding false traces locally.
+
+[Public history](README.md#scored-entries) · [All ROG candidates](submission-candidates.md) · [Experiments by problem](experiments.md#research-index-through-rog31) · [Dead ends](dead-ends.md)
+
+## What worked on Kaggle
+
+Public changes below compare the listed submission with its stated parent. They describe complete pipelines, so the differences alone cannot isolate the effect of one layer or hyperparameter.
+
+| Submission or change | Public Curve-PQ | Change from parent | What to retain |
+| --- | ---: | ---: | --- |
+| [Color-aware U-Net](experiments.md#color-aware-trace-splitting) · 59178334 | 0.4454 | First score | Split a merged trace only when two inks remain separated at shared depths. The 24-well paired gain was +0.0288. |
+| [Embedding graph and ranked pruning](experiments.md#outside-pool-comparison-of-pruning-and-gap-length) · 59201185 | 0.6818 | +0.2364 | Keep explicit gap markers, native geometry, and a coverage constraint when removing weak traces. |
+| [Depth-local reconstruction](decoder-research-report.md) · 59218588 | 0.7369 | +0.0551 | Rebuild and filter sections at 6,400 rows while scoring at 1,600 rows. |
+| [Nonlinear pruning and centerline voting](top-five-research.md) · 59219448 then 59235683 | 0.7404 then 0.7521 | +0.0035 then +0.0117 | Evaluate section quality and vote toward curve centers before graph linking. |
+| [Continuity and optical gap joins](false-ink-and-curve-identity.md) · 59253722 | 0.7535 | +0.0014 | Keep as the donor for later selective recovery. |
+| [Standalone ConvNeXt v2](track-a-b-report.md) · 59322094 | 0.7771 | +0.0236 | Retain the EMA backbone, masked supervision, centerline offsets and recalibrated graph. Its [Tier 1 comparison](phase1c-report.md) gained +0.01335 with an interval crossing zero. The public run had explicit approval. |
+| [Selected whole-trace recovery](convnext-edit-study.md) · 59390142 | 0.7783 | +0.0012 | Use the legacy decoder selectively to recover missing identities. |
+| [Same-track fragment grouping](convnext-missing-curves.md) · 59453002 | 0.7805 | +0.0022 | Group distinct parts that follow one Curve2Former trajectory. The complete pipeline gained +0.002002 locally against 59390142. |
+| [Crowding router](router-test-assembly.md) · 59474961 | 0.7978 | +0.0173 | Use incumbent-side geometry to switch 5,939 of 39,259 windows in 122 of 1,000 wells. Keep ConvNeXt elsewhere. |
+
+### Three scored repairs of 59474961
+
+| Probe | Public | Public gain | Gain on 60 / other 55 | Added false on 60 | What worked |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [ROG05](rog05-replacement-veto.md) | 0.7987 | +0.0009 | +0.000819 / +0.000844 | 4 | Learned visibility and match veto retained six of six ROG02 recoveries. It removed only one of five false increases. |
+| [ROG06](rog06-visibility-guard.md) | 0.7985 | +0.0007 | +0.000882 / +0.000954 | 0 | Scorer visibility checks removed all five false increases but retained only three recoveries. |
+| [ROG07](rog07-match-recovery.md) | 0.7987 | +0.0009 | +0.000960 / +0.001018 | 0 | Ink and track evidence reinstated nine rejected edits, recovering the other three matches without any newly unmatched ID. |
+
+The three probes were authorized exceptions below the +0.005 gain requirement. They share the same ROG02 nominations, and ROG06 and ROG07 made identical predictions on 895 test wells. Their gains overlap. Treat the ROG05 and ROG07 public scores as tied at Kaggle's displayed precision. [Archive checks](rog05-07-kaggle.md) · [Score audit](rog-public-score-audit.md)
+
+## Signals worth reusing
+
+| Evidence | Practical implication | Limitation |
+| --- | --- | --- |
+| [ROG11](rog11-convnext-audit.md) found 511 of 1,663 misses competed for an eligible prediction. Another 239 had less than half coverage from both foreground and final geometry. | Separate contested assignments from genuinely missing ink. Audit availability before changing a threshold. | The 239 low-coverage misses account for 0.037537 of local PQ deficit. This is an error attribution, not an achievable gain. |
+| [ROG12–13](rog12-14-research.md) had safe graph and optical options together in only six windows. Their union offered +0.014687 with labels. | Keep multiple candidates from each source until comparing joint assignments with the unchanged window. | This oracle relaxes the final ID budget. Two wells supplied 87.6% of the optical opportunity. [ROG29](rog28-30-ranking.md) accepted no optical paths. |
+| [ROG24](rog21-27-visual.md) improved its RGB parent by +0.009333. The multiplicity head achieved 0.5758 average precision and 0.8782 AUROC on threshold chips. | Use multiplicity as evidence that two tracks can legitimately share ink. | The full decoder scored 0.689311 against 0.809113. It would regress the control. |
+| [ROG30](rog28-30-ranking.md) vetted complete suffix changes, retaining five of 271 candidates with no lost matches or added false traces. | Evaluate the actual effect of an edit on all matches and keep the option to abstain. | Its +0.00000172 change was effectively flat. Only 76 switches were safe improvements even with labels. |
+| [ROG31](rog31-fused-path-oracle.md) found different annotations across 565 of 703 identifiable crossing events with an embedding jump, versus 4 of 478 without one. | Search inside continuous parts and examine both flanks. Compare with an identical cut that retains the original ownership. | Only 39 of 164 fully distinguishable jump encounters showed a reciprocal swap. This diagnostic cannot choose the new owner unaided. |
+
+The [public score audit](rog-public-score-audit.md) attributed 44.1% of the local deficit to misses, 32.3% to false traces and 23.6% to geometry. Fifteen wells accounted for 67.4% of the deficit. Report sensitivity to the largest contributors before extrapolating a pooled gain.
+
 ## Next recovery experiment
 
-Entry **59474961** (0.7978 public, 7 December 2026) is the new best: the 59453002 curves with Curve2Former windows chosen by the crowding router ([result](router-test-assembly.md)). A labelled Metal Curve2Former replay of that router exists on `calib_60` (ungated +0.02627, gated τ=0.124 +0.03240). Use that replay when editing router windows; use the physical replay of entry **59453002** (0.7805 public) as the Mac control for edits that do not touch them. Keep all nine protected matches, the earlier recovered curve and the locked scoring windows. Compare complete wells with the official metric on calib_60 and report the other 55 separately. Fit and freeze decisions on original training wells. On 7 December you authorized unsealing `tier1_80`, `phase2_linker_fit` and `untouched_reserve_117` for confirmation; the batch-12 lockbox stays sealed. Submit only at **+0.005 Curve-PQ or more with zero added false traces** on calib_60, or as an approved public probe. [Control reconstruction](missed-ink-recovery.md) · [Router replay](router-test-assembly.md#local-curve2former-replay-and-cleanup-ceiling-dec-7)
+**Expand the exits available at crossings.** ROG31's incremental oracle reached 0.813337, a gain of +0.004223 on 60 and +0.003899 on the other 55. It recovered 207 matches, lost none and removed 126 false traces. Even choosing with labels fell 0.000777 short. Adding more training to that fixed menu has weak support. [Full protocol and results](rog31-fused-path-oracle.md)
 
-Prioritize wider raw Query coverage and joint selection of distinct paths against incumbent curves. The crossing screen lifted eligible-guide retention from 4 to 26 of 45 recoverable audited misses. Within the admitted pool, annotation-assisted selection of one edit per window gained +0.004803 with zero added false traces and all incumbent matches retained. The broader raw Query diagnostic on the same routed windows gained +0.017042. The admitted pool and single-edit limit fell short of +0.005 even with annotations. [Crossing-screen diagnostics](crossing-guide-recovery.md#replay-of-the-51-previously-audited-misses) · [Raw Query diagnostic](joint-anchor-tracing.md#automatic-anchors-and-paired-validation)
+1. Start from the frozen routed control. For a high-discontinuity crossing with an incomplete exit, propose two complementary raw fragments on the opposite flanks. Keep the unchanged trace, a split only, a one-sided repair and a two-sided repair in the same comparison.
+2. Generate those hypotheses without annotations. Score the frozen menu with labels afterward. Report incremental headroom over ROG31, including the other 55, a matched control cut, choices per well and results without the two largest contributors.
+3. Evaluate distinct edits incrementally, checking assignments everywhere each affected ID appears. Split geometry changed 157 other windows in the first ROG31 replay. Physical replay must include these consequences.
+4. If the expanded oracle has enough margin over +0.005 to justify a selector, mine fresh training-well alternatives with the same production routing and geometry. Prioritize duplicates, parallel tracks and branches with no valid continuation. Never train on the ROG31 evaluation ledger.
 
-Mine training-well examples where a high-confidence Query competes for an already-covered annotation, especially at crossings and across parallel lines. Include unsupported paths as negatives. Test candidate additions and replacements together so that a stronger Query can improve a covered identity without leaving a duplicate. Use the available raw paths to assess coverage before comparing selectors. [False-trace attribution](crossing-guide-recovery.md#false-trace-attribution)
+## Validation protocol
+
+- Keep public scores separate from local comparisons and retrospective oracles. Use **59474961** at 0.809113 on `calib_60` and 0.806287 on the other 55. For older studies the corresponding scores are 0.782839 / 0.803427 for 59453002 and 0.780837 / 0.801853 for 59390142. Compare paired differences only within a common reference and cohort.
+- Run on the Mac. Generate features and fit on training wells. Use disjoint wells for threshold selection, and freeze before the calibration replay. The later small studies used 88 fit and 22 threshold wells from the 5,018-well backbone training manifest. Training scores on these chips are not full-well confirmation.
+- Use 2,175 scored 1,600-row windows across the 60 wells and report the nested 55 separately. Give wells equal weight. Report batch-stratified paired intervals, recovered and lost annotations, new unmatched IDs, and positive increases in unmatched count by window. Never cancel an added false trace with a removal elsewhere.
+- Preserve all nine protected assignments, the recovered curve in `803c8cd5` at row 59,200 and the lock in `3b5e6289` at row 20,800. Validate integer geometry with the official parser. Check the full-well score and all three count components against the incremental calculation to 1e−8.
+- The promotion rule is **at least +0.005 on calib_60 and zero added false traces**, with all protections intact. Only a policy that works without labels can qualify. The reused 60 and overlapping 55 cannot establish independent confirmation. Keep the 35 batch-12 lockbox wells sealed. Check the [partition](phase1b-1c-report.md) and [later exposure history](router-test-assembly.md#sealed-cohort-unsealing-started-7-december-2026) before describing any other group as unseen.
+- Reserve the next free ROG ID in the [local register](submission-candidates.md). Save the policy, cohort hashes and paired per-well results. Label diagnostic-only runs and exclude them from submission rankings.
+
+## Historical strategy notes
+
+The following records explain earlier model choices. Their proposed experiments, control entries and thresholds belong to their original dates. The protocol above governs the current series.
 
 ### Earlier decoder routing study
 
-A Mac CPU routing experiment gained **+0.02635** against entry 59390142's calibration replay and increased false traces in 366 windows. Five historically crowded wells accounted for 89.9% of the gain. This motivated training a verifier on model-generated proposals from training wells, including parallel lines and duplicates. [Router results and per-query verification](decoder-routing.md)
+The Mac CPU router gained +0.02635 against the 59390142 calibration replay and increased false traces in 366 windows. Five crowded wells accounted for 89.9% of its gain. That finding motivated the [verifier studies](decoder-routing.md) and the later [test router](router-test-assembly.md).
 
 ### Earlier crossing proposal
 
-Start from the submitted ConvNeXt v2 recovery policy (59390142, **0.7783 public**). Work on the Mac using the 60 calibration wells and the archived 2,175 scored windows. Keep `tier1_80`, `phase2_linker_fit`, `untouched_reserve_117` and the 35 batch-12 lockbox wells sealed. [Deployed policy](convnext-edit-study.md) · [Paired validation protocol](convnext-track-layout.md#paired-validation)
-
-The 19 edits selected by the fixed crossing rule cannot supply the required gain. A next test is to rank alternative fragments within the same crossing windows **before** choosing the winner. Use the existing peer-overlap and lateral-jump checks, and measure whether alternatives recover matches across additional wells. The annotation-informed ceiling for choosing one safe alternative from all eligible options in the tested crossing windows was +0.00467 across 22 wells. This is a retrospective upper bound. The proposed ranking experiment has yet to run. [Candidate pool and ceilings](convnext-exact-crossings.md) · [Why the original winners saturate](convnext-crossing-veto.md)
-
-Freeze the candidate and compare it with both the exact deployed replay (0.780837) and the fold-held-out recovery replay on the same wells. On each reference, require a mean gain of at least +0.002 Curve-PQ, a positive lower bound on the batch-stratified paired 95% interval (20,000 well resamples), at least five improved wells, fewer missed curves, and zero scored windows with increased false traces. Report how many of the original 15 window matches survive and how many distinct wells and donor identities contribute the new recoveries. These calibration wells have been used for model selection. [Gate and sensitivity checks](convnext-crossing-veto.md)
+Against 59390142, filtering 19 fixed winners preserved 15 recoveries, ten from one donor identity. Their safe oracle was +0.000395. Considering all eligible alternatives in those windows raised that estimate to +0.00467. This led to broader proposal generation and joint assignment experiments. [Crossing positions](convnext-exact-crossings.md) · [Three-window audit](convnext-crossing-veto.md) · [Wider selection](wide-query-selection.md)
 
 ## False ink and curve identity
 

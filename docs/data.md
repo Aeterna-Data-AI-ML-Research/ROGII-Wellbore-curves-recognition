@@ -74,6 +74,12 @@ The scorer limits each continuous part independently. The serializer introduces 
 
 ## Reproduce the latest entry
 
+The December 12 probes use the same routed parent, entry 59474961. For ROG05, ROG06 and ROG07, inspect the corresponding `runs/rog-submissions/ROGXX/` directory on the mounted project volume. Compare `submission.csv.zip` with the digest in `archive-validation.json` and `official-submission.json`. The latest submission by time was ROG06. ROG05 and ROG07 tied for the best recorded public score. [Archive hashes and counts](rog05-07-kaggle.md) · [Parent assembly](router-test-assembly.md)
+
+The shared policy and packaging code is in `runs/rog-submissions/policies.py` and `package_test.py`. The saved `parity.json` covers eight calibration wells. Reproducing scores does not require a new upload. [ROG05](rog05-replacement-veto.md) · [ROG06](rog06-visibility-guard.md) · [ROG07](rog07-match-recovery.md)
+
+## Reproduce the 0.7805 entry
+
 Entry **59453002** (0.7805 public) groups ConvNeXt fragments that follow one Curve2Former track. Its Mac packaging directory is `runs/convnext-missing-curves/query-id-links/test-candidate/`. Use `export_test.py` and `check_archive.py` in the parent directory with the pinned source archives on the mounted project volume. [Validation and packaging record](convnext-missing-curves.md)
 
 | Local artifact | What to verify |
