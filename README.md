@@ -1,12 +1,12 @@
 # ROGII Wellbore Curve Tracing
 
-This project traces individual curves on scanned well logs. **ROG05 and ROG07 share the highest recorded public Curve-PQ of 0.7987** as of 12 December 2026. Both refine the crowding router in entry 59474961, the fixed comparison model at 0.7978 public. [Scored entries](docs/README.md#scored-entries) · [Candidate register](docs/submission-candidates.md)
+This project traces individual curves on scanned well logs. **[ROG39](docs/rog39-router-plus-repairs.md) has the highest recorded public Curve-PQ, 0.7996**, as of 13 December 2026. It combines the refit crowding router (ROG37) with the ROG07 curve repairs, each 0.7987 alone. The fixed comparison model is entry 59474961 at 0.7978 public. [Scored entries](docs/README.md#scored-entries) · [Candidate register](docs/submission-candidates.md)
 
 [ROG32](docs/rog32-fragment-oracle.md) extended the [ROG31 split search](docs/rog31-fused-path-oracle.md) to complementary fragments on opposite sides of embedding jumps. Its best label-assisted replay gained +0.007670 on 60 wells and +0.007341 on the other 55. These results measure research headroom. ROG32 used labels to choose edits. [What worked](docs/strategies.md) · [What to avoid repeating](docs/dead-ends.md)
 
 [ROG33](docs/rog33-duplicate-assignment.md) tested separate rankings and a duplicate detector for graph and optical additions. It gained 23 matches and added 367 false traces, so the control remains unchanged.
 
-[ROG34](docs/rog34-fragment-selector.md) trained on full routed wells and selected 146 fragment repairs. It scored 0.809041 (-0.000072) on the 60 and 0.806269 (-0.000018) on the other 55. It added five false traces locally. Only the partial probe with eight changed test wells was submitted. Entry 59755275 (pending). Public score pending.
+[ROG34](docs/rog34-fragment-selector.md) trained on full routed wells and selected 146 fragment repairs. It scored 0.809041 (-0.000072) on the 60 and 0.806269 (-0.000018) on the other 55. It added five false traces locally. Only the partial probe with eight changed test wells was submitted. Entry 59755275 scored 0.7978 public, level with the control.
 
 [ROG35](docs/rog35-joint-shortlist.md) retained five alternatives per event and tested compatible pairs. Its label-assisted replay reached 0.816165 on the 60 (+0.007052) and 0.812872 on the other 55 (+0.006585). These results measure headroom. ROG35 has no submission score.
 

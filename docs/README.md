@@ -2,9 +2,9 @@
 
 ## Current baseline and submission decision
 
-**12 December 2026 · through ROG36.** The best recorded public score is **0.7987**, shared by ROG05 and ROG07. ROG07 retained the six ROG02 recoveries with zero local increases in false traces. ROG05 added four. Keep entry **59474961** as the paired research control. It scored **0.7978 public**, **0.809113 on calib_60** and **0.806287 on the other 55**. The other 55 are a subset of the 60. [Public comparison](rog-public-score-audit.md) · [Archive verification](rog05-07-kaggle.md)
+**13 December 2026 · through ROG39.** The best recorded public score is **0.7996**, from [ROG39](rog39-router-plus-repairs.md) (entry 59778450). It combines ROG37 routing with ROG07 repairs. ROG05, ROG07 and ROG37 each scored 0.7987. [ROG37](rog37-38-router-scaleup.md) refits the crowding router on 283 wells. ROG07 retained the six ROG02 recoveries with zero local increases in false traces. ROG05 added four. Keep entry **59474961** as the paired research control. It scored **0.7978 public**, **0.809113 on calib_60** and **0.806287 on the other 55**. The other 55 are a subset of the 60. [Public comparison](rog-public-score-audit.md) · [Archive verification](rog05-07-kaggle.md)
 
-**No new label-free candidate passed the submission gate.** ROG05–07 were explicitly authorized public probes. ROG08–30 remained local. The [ROG31 split oracle](rog31-fused-path-oracle.md) gained +0.004223 on 60 wells. [ROG32](rog32-fragment-oracle.md) added complementary fragments and reached +0.007670 on the 60 and +0.007341 on the other 55. Both used labels to choose repairs. [ROG33](rog33-duplicate-assignment.md) trained an independent detector for graph and optical additions. It lost 0.014194 on the 60 with 367 new false traces. No submission followed.
+**ROG37 and ROG39 are the only label-free candidates that passed the submission gate.** Both were submitted with approval. ROG05–07 were explicitly authorized public probes. ROG08–30 remained local. The [ROG31 split oracle](rog31-fused-path-oracle.md) gained +0.004223 on 60 wells. [ROG32](rog32-fragment-oracle.md) added complementary fragments and reached +0.007670 on the 60 and +0.007341 on the other 55. Both used labels to choose repairs. [ROG33](rog33-duplicate-assignment.md) trained an independent detector for graph and optical additions. It lost 0.014194 on the 60 with 367 new false traces. No submission followed.
 
 [ROG34](rog34-fragment-selector.md) trained on full routed wells and selected 146 fragment repairs. It scored 0.809041 (-0.000072) on the 60 and 0.806269 (-0.000018) on the other 55. It added five false traces locally. Only the partial probe with eight changed test wells was submitted. Entry 59755275 (complete) scored 0.7978 publicly.
 
@@ -17,7 +17,7 @@
 | Where are the paired scores and experiment IDs? | [Top scores and estimates](rog-scorecard.md), [all ROG IDs](submission-candidates.md) and [experiment index](experiments.md#research-index-through-rog36) |
 | What can be evaluated next? | [Validation protocol](strategies.md#validation-protocol) and [cohort history](router-test-assembly.md#sealed-cohort-unsealing-started-7-december-2026) |
 
-The next unused ID is ROG37. Check the register before reserving a new experiment. ROG36’s learned joint selector kept every original curve. The local scores remained 0.809113 on all 60 wells and 0.806287 on the other 55. [ROG36 report](rog36-joint-selector.md)
+The next unused ID is ROG40. Check the register before reserving a new experiment. ROG36’s learned joint selector kept every original curve. The local scores remained 0.809113 on all 60 wells and 0.806287 on the other 55. [ROG36 report](rog36-joint-selector.md)
 
 ## Scored entries
 
@@ -36,10 +36,12 @@ The next unused ID is ROG37. Check the register before reserving a new experimen
 | 11 | 59453002 | 0.7805 | ConvNeXt v2 with Curve2Former same-track fragment merges | [Fragment merge and scoring](convnext-missing-curves.md) |
 | 12 | 59474961 | 0.7978 | Entry 11 with Curve2Former windows chosen by the crowding router | [Router build and result](router-test-assembly.md) |
 | 13 | 59476717 | 0.7963 | Entry 12 gated to RGB/RGBA scans and wells with mean predicted gain at least 0.124 (80 wells) | [Guarded variant](router-test-assembly.md#guarded-variant-7-december-2026-entry-59476717) |
-| 14 | 59733235 | **0.7987** | ROG05 learned visibility and match veto | [Local replay](rog05-replacement-veto.md) |
-| 15 | 59733245 | **0.7987** | ROG07 ink and track support for rejected edits | [Local replay](rog07-match-recovery.md) |
+| 14 | 59733235 | 0.7987 | ROG05 learned visibility and match veto | [Local replay](rog05-replacement-veto.md) |
+| 15 | 59733245 | 0.7987 | ROG07 ink and track support for rejected edits | [Local replay](rog07-match-recovery.md) |
 | 16 | 59733404 | 0.7985 | ROG06 direct scoring visibility guard | [Local replay](rog06-visibility-guard.md) |
 | 17 | 59755275 | 0.7978 | ROG34 partial probe with eight changed test wells | [Official result](rog34-fragment-selector.md#authorized-scoring-probe) |
+| 18 | 59762119 | 0.7987 | ROG37 crowding router refit on 283 wells | [Router scale-up](rog37-38-router-scaleup.md) |
+| 19 | 59778450 | **0.7996** | ROG39 ROG37 routing with ROG07 curve repairs | [Router plus repairs](rog39-router-plus-repairs.md) |
 
 The table follows submission time for distinct model entries. Repeat uploads of 59474961 under IDs 59529036 and 59529144 reproduced 0.7978 and are recorded in the [router audit](router-test-assembly.md). The experiment IDs follow research order. [Public scores and archive hashes](rog05-07-kaggle.md) · [Kaggle submission history](https://www.kaggle.com/competitions/rogii-2-wellbore-curve-tracing/submissions)
 
